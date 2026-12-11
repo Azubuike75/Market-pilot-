@@ -9,10 +9,12 @@ export default function LowStockCard({ items, limit, id }) {
         <h3 className="panel__title">Low-stock notifications</h3>
         {items && <Badge tone="amber">{items.length} items</Badge>}
       </div>
-      {shown ? (
+      {shown && shown.length === 0 ? (
+        <p className="empty-note">Nothing is running low.</p>
+      ) : shown ? (
         <ul className="stock">
           {shown.map((item) => {
-            const ratio = item.stock / item.reorderAt;
+            const ratio = item.reorderAt ? item.stock / item.reorderAt : 0;
             const critical = ratio <= 0.3;
             return (
               <li key={item.name} className="stock__item">

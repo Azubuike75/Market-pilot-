@@ -3,6 +3,7 @@ import Logo from '../ui/Logo.jsx';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import { NavLink, useRouter } from '../../lib/router.jsx';
+import { useAuth } from '../../lib/auth.jsx';
 
 export const navLinks = [
   { to: '/', label: 'Home' },
@@ -14,6 +15,7 @@ export const navLinks = [
 
 export default function Navbar() {
   const { path } = useRouter();
+  const { session } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -49,16 +51,19 @@ export default function Navbar() {
         </button>
         <nav id="site-menu" className={`nav__panel ${open ? 'is-open' : ''}`.trim()} aria-label="Main">
           <ul className="nav__links">
-            {navLinks.map((link) => (
-              <li key={link.to}>
-                <NavLink to={link.to} className="nav__link">
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
+            {navLinks.map((link) => {
+              const signedIn = session && link.to === '/login';
+              return (
+                <li key={link.to}>
+                  <NavLink to={signedIn ? '/app' : link.to} className="nav__link">
+                    {signedIn ? 'My app' : link.label}
+                  </NavLink>
+                </li>
+              );
+            })}
           </ul>
-          <Button to="/signup" className="nav__cta">
-            Get started free
+          <Button to={session ? '/app' : '/signup'} className="nav__cta">
+            {session ? 'Open app' : 'Get started free'}
           </Button>
         </nav>
       </div>

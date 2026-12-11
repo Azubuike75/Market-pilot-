@@ -34,7 +34,13 @@ export function Router({ children }) {
     const isFirst = firstRender.current;
     firstRender.current = false;
     if (loc.hash) {
-      const el = document.getElementById(decodeURIComponent(loc.hash.slice(1)));
+      let id = loc.hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        /* keep raw hash */
+      }
+      const el = document.getElementById(id);
       if (el) {
         el.scrollIntoView();
         return;

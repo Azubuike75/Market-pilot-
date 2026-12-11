@@ -9,7 +9,9 @@ export default function TransactionsCard({ transactions, id }) {
       <div className="panel__head">
         <h3 className="panel__title">Recent transactions</h3>
       </div>
-      {transactions ? (
+      {transactions && transactions.length === 0 ? (
+        <p className="empty-note">No transactions yet.</p>
+      ) : transactions ? (
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -23,7 +25,7 @@ export default function TransactionsCard({ transactions, id }) {
             </thead>
             <tbody>
               {transactions.map((t) => (
-                <tr key={t.id}>
+                <tr key={t.key ?? t.id}>
                   <td data-label="Customer">
                     <span className="table__name">{t.customer}</span>
                     <span className="table__ref">{t.id}</span>

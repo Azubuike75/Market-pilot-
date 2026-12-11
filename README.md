@@ -1,0 +1,77 @@
+# MarketPilot
+
+Your Business. Under Control. An early-preview marketing site and demonstration dashboard
+for an AI-assisted business management platform for small businesses in Nigeria.
+
+**Honest-by-design:** no payment provider is connected, the AI assistant is labelled "Planned",
+and the public dashboard preview is labelled demonstration data. The signed-in app at `/app` uses real data.
+
+## Go live in 3 steps
+
+### 1. Create the database (Supabase, free plan is fine)
+1. supabase.com -> New project.
+2. SQL Editor -> New query -> paste everything from `supabase/schema.sql` -> Run.
+3. Authentication -> URL Configuration:
+   - Site URL: your live address, e.g. `https://username.github.io/marketpilot`
+   - Redirect URLs: add the same address followed by `/**`
+4. Settings -> API: copy the **Project URL** and the **anon public** key.
+
+### 2. Give the site the keys
+On GitHub: repo Settings -> Secrets and variables -> Actions -> **Variables** -> New variable:
+
+- `VITE_SUPABASE_URL` = the Project URL
+- `VITE_SUPABASE_ANON_KEY` = the anon public key (it is meant to be public; the database rules protect the data)
+- optional: `SITE_URL`, `VITE_BASE` (see below)
+
+### 3. Publish
+Upload this folder to a GitHub repo (branch `main`), then Settings -> Pages -> Source: **GitHub Actions**.
+Every push builds and deploys through `.github/workflows/deploy.yml`.
+If you use a custom domain, set the variable `VITE_BASE` to `/`.
+
+Run locally instead: copy `.env.example` to `.env.local`, fill it in, then `npm install` and `npm run dev`.
+
+## What works
+- Sign up, log in, log out, forgot and reset password (Supabase Auth). Each account gets its own business automatically.
+- Products with price, cost, stock and a low-stock level.
+- Orders with several items; stock goes down automatically; cancelling returns the stock.
+- Payments recorded against orders (cash, bank transfer, POS, card): paid, part-paid, unpaid and balances.
+- Expenses; the overview shows real sales, orders, stock, estimated profit, chart, transactions and low-stock alerts.
+- Every table is locked to its owner with Row Level Security.
+
+## What is not built (and is labelled as such on the site)
+- Taking payments or billing subscriptions (no payment provider is connected).
+- The AI Business Assistant.
+- The online store.
+
+## Known limits
+- The app loads the 1,000 most recent orders, payments and expenses. Fine for a small business; move totals into database views when you outgrow it.
+- Supabase's default email sender is rate-limited. Add your own SMTP in Supabase before real launch.
+
+## SEO notes
+
+The app is client-rendered, but `scripts/postbuild.mjs` writes a real `index.html` for every
+route (`/features/`, `/pricing/` ...) with its own title, description, canonical URL and
+`noindex` on auth pages. Titles and descriptions live in `src/data/routeMeta.js`.
+Full pre-rendering (page text in the HTML) is a good next step once the content settles.
+
+## Structure
+
+```
+src/
+  components/ui/         Button, Badge, Field, Notice, Faq, PricingCards, Icon, Logo
+  components/layout/     Navbar, Footer, Layout, AuthLayout
+  components/dashboard/  StatCards, SalesChart (SVG), TransactionsCard, LowStockCard ...
+  components/home/       FeatureVisual (illustrative mock-ups)
+  pages/                 public pages + pages/app/ (Overview, Orders, Products, Payments, Settings)
+  lib/                   router (History API, base-path aware), format, validators, supabase
+  services/              auth.js, data.js, dashboard.js   <- the only files that talk to Supabase
+  hooks/                 useDashboardData, useMeasure, usePageMeta, useActiveSection
+  data/                  content.js (features, plans, FAQ, roadmap), demo.js, routeMeta.js
+  styles/                tokens.css (colours, radii, shadows) + per-area stylesheets
+```
+
+## Editing content
+
+- Prices, plan features, FAQ, features and roadmap: `src/data/content.js`
+- Colours and radii: `src/styles/tokens.css`
+- Demonstration numbers: `src/data/demo.js`

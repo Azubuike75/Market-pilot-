@@ -31,7 +31,7 @@ export default function SalesChart({ series, label }) {
 
   const innerW = width - PAD.l - PAD.r;
   const innerH = HEIGHT - PAD.t - PAD.b;
-  const max = Math.max(...series.map((p) => Math.max(p.value, p.previous)));
+  const max = Math.max(1000, ...series.map((p) => Math.max(p.value, p.previous)));
   const { top, ticks } = niceScale(max);
 
   const x = (i) => PAD.l + (series.length === 1 ? innerW / 2 : (i / (series.length - 1)) * innerW);

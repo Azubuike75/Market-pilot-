@@ -2,6 +2,7 @@ import Icon from '../ui/Icon.jsx';
 import { formatNaira, formatNumber } from '../../lib/format.js';
 
 function Delta({ value }) {
+  if (value === null || value === undefined) return null;
   const up = value >= 0;
   return (
     <span className={`delta ${up ? 'delta--up' : 'delta--down'}`}>

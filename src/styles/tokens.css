@@ -1,0 +1,41 @@
+:root {
+  --navy-950: #080f2b;
+  --navy-900: #0f1a47;
+  --navy-800: #17256b;
+  --purple-700: #4f27c4;
+  --purple-600: #6035e0;
+  --purple-500: #7a55f0;
+  --purple-300: #b8a4fa;
+  --purple-100: #eee9fe;
+  --purple-50: #f7f5ff;
+
+  --ink: var(--navy-900);
+  --text: #3c486b;
+  --muted: #657090;
+  --line: #e4e7f2;
+  --line-strong: #d3d8ea;
+  --soft: #f5f6fc;
+
+  --green-700: #0b7a57;
+  --green-100: #e3f6ee;
+  --amber-700: #8f5400;
+  --amber-100: #fff1d6;
+  --red-700: #b1203f;
+  --red-100: #fde7ec;
+
+  --font-display: 'Bricolage Grotesque', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 26, 71, 0.05);
+  --shadow-md: 0 1px 2px rgba(15, 26, 71, 0.04), 0 10px 28px -14px rgba(15, 26, 71, 0.18);
+  --shadow-lg: 0 2px 4px rgba(15, 26, 71, 0.04), 0 34px 64px -26px rgba(48, 28, 140, 0.32);
+
+  --container: 1180px;
+  --nav-h: 68px;
+}

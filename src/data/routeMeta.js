@@ -1,0 +1,58 @@
+// Single source of truth for page titles and descriptions.
+// Used at runtime (document title) and at build time (scripts/postbuild.mjs).
+export const routeMeta = [
+  {
+    path: '/',
+    title: 'MarketPilot — Your Business. Under Control.',
+    description:
+      'MarketPilot brings orders, payments, inventory and finances into one simple dashboard for small and medium-sized businesses in Nigeria. Early preview.',
+  },
+  {
+    path: '/features',
+    title: 'Features — MarketPilot',
+    description:
+      'Order management, payment tracking, inventory, financial analytics, an AI assistant and online stores: what MarketPilot is building for small businesses.',
+  },
+  {
+    path: '/pricing',
+    title: 'Pricing — MarketPilot',
+    description:
+      'Introductory proposed pricing: Free, Starter ₦3,000/month, Business ₦7,500/month and Professional ₦15,000/month. Subscriptions are not active yet.',
+  },
+  {
+    path: '/about',
+    title: 'About — MarketPilot',
+    description:
+      'MarketPilot is an early-stage business management platform, starting in Nigeria. See what we believe and where the product is headed.',
+  },
+  {
+    path: '/dashboard',
+    title: 'Dashboard preview — MarketPilot',
+    description:
+      'Explore a demonstration MarketPilot dashboard with sales, orders, inventory, estimated profit, transactions and low-stock alerts. Demonstration data only.',
+  },
+  {
+    path: '/login',
+    title: 'Log in — MarketPilot',
+    description: 'Log in to MarketPilot.',
+    noindex: true,
+  },
+  {
+    path: '/signup',
+    title: 'Create account — MarketPilot',
+    description: 'Create a free MarketPilot account.',
+    noindex: true,
+  },
+  {
+    path: '/forgot-password',
+    title: 'Reset password — MarketPilot',
+    description: 'Reset your MarketPilot password.',
+    noindex: true,
+  },
+];
+
+export const notFoundMeta = {
+  title: 'Page not found — MarketPilot',
+  description: 'This page does not exist.',
+  noindex: true,
+};

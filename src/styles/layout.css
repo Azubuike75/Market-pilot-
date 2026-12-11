@@ -1,0 +1,68 @@
+/* Preview bar */
+.preview-bar { background: var(--navy-900); color: #e7e9f8; font-size: 0.85rem; }
+.preview-bar__inner { display: flex; align-items: center; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+.preview-bar .icon { flex: none; color: #b8a4fa; }
+
+/* Navbar */
+.nav { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; }
+.nav--raised { border-bottom-color: var(--line); box-shadow: 0 8px 24px -18px rgba(15, 26, 71, 0.4); }
+.nav__inner { display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); }
+.nav__toggle { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: var(--r-md); }
+.nav__panel {
+  display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; gap: 16px;
+  padding: 12px 20px 24px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 24px 40px -24px rgba(15, 26, 71, 0.35);
+}
+.nav__panel.is-open { display: flex; }
+.nav__links { display: grid; }
+.nav__link { display: block; padding: 14px 4px; font-weight: 600; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+.nav__link.is-active { color: var(--purple-600); }
+.nav__cta { width: 100%; }
+@media (min-width: 900px) {
+  .nav__toggle { display: none; }
+  .nav__panel { display: flex; position: static; flex-direction: row; align-items: center; gap: 28px; padding: 0; background: transparent; border: 0; box-shadow: none; }
+  .nav__links { display: flex; gap: 4px; }
+  .nav__link { padding: 8px 14px; border: 0; border-radius: var(--r-sm); font-weight: 500; color: var(--text); }
+  .nav__link:hover { background: var(--soft); color: var(--ink); }
+  .nav__link.is-active { color: var(--purple-700); background: var(--purple-50); }
+  .nav__cta { width: auto; min-height: 42px; }
+}
+
+/* Footer */
+.footer { background: var(--navy-950); color: #b9c0e0; padding-top: 56px; }
+.footer__grid { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; }
+.footer__brand { grid-column: 1 / -1; display: grid; gap: 12px; align-content: start; }
+.footer__brand p { color: #e7e9f8; }
+.footer__brand .footer__small { color: #9aa3cc; font-size: 0.92rem; max-width: 36ch; }
+.footer__title { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 12px; letter-spacing: 0; }
+.footer__col ul { display: grid; gap: 8px; }
+.footer a { color: #b9c0e0; text-decoration: none; }
+.footer a:hover { color: #fff; text-decoration: underline; }
+.footer__legal { display: grid; gap: 6px; margin-top: 44px; padding-top: 22px; padding-bottom: 32px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.85rem; color: #8f98c2; }
+@media (min-width: 900px) {
+  .footer__grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+  .footer__brand { grid-column: auto; }
+  .footer__legal { grid-template-columns: auto 1fr; justify-content: space-between; gap: 24px; }
+  .footer__legal p:last-child { text-align: right; }
+}
+
+/* Auth */
+.auth { display: grid; min-height: 70vh; }
+.auth__panel { display: none; }
+.auth__main { display: grid; place-items: start center; padding: 32px 20px 64px; background: var(--soft); }
+.auth__card { width: 100%; max-width: 460px; padding: 28px 22px; display: grid; gap: 20px; }
+.auth__card h1 { font-size: 1.75rem; }
+.auth__sub { color: var(--muted); margin-top: -10px; }
+.auth__switch { text-align: center; font-size: 0.95rem; }
+@media (min-width: 900px) {
+  .auth { grid-template-columns: minmax(340px, 5fr) 7fr; }
+  .auth__panel {
+    display: flex; flex-direction: column; gap: 24px; padding: 64px 56px; background: var(--navy-900); color: #d5daf3;
+  }
+  .auth__panel h2 { color: #fff; font-size: 2.1rem; max-width: 14ch; margin-top: 24px; }
+  .auth__panel ul { display: grid; gap: 14px; }
+  .auth__panel li { display: flex; gap: 10px; align-items: center; }
+  .auth__panel li .icon { color: #b8a4fa; }
+  .auth__note { margin-top: auto; font-size: 0.88rem; color: #9aa3cc; }
+  .auth__main { place-items: center; padding: 56px 32px; }
+  .auth__card { padding: 36px 34px; }
+}

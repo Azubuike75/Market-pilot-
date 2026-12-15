@@ -1,19 +1,29 @@
-name: Unzip project
-on: workflow_dispatch
+name: Deploy Full MarketPilot Project
+
+on:
+  workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
-  unzip:
+  update:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -o marketpilot.zip
-          rm -rf marketpilot/.github
-          cp -a marketpilot/. .
-          rm -rf marketpilot marketpilot.zip
+
+      - name: Extract full project
+        run: |
+          unzip -o Market-pilot-main.zip -d extracted
+          cp -a extracted/Market-pilot--main/. .
+          rm -rf extracted
+          rm -f Market-pilot-main.zip marketpilot.zip
+
+      - name: Save changes
+        run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "Add MarketPilot project"
+          git diff --cached --quiet || git commit -m "Deploy full MarketPilot project"
           git push

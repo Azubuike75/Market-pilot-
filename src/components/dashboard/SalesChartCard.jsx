@@ -8,7 +8,7 @@ const RANGES = [
   { id: 'year', label: '12 months', title: 'Sales, last 12 months' },
 ];
 
-export default function SalesChartCard({ series, ranges = ['week', 'month', 'year'], initial = 'month', id }) {
+export default function SalesChartCard({ series, ranges = ['week', 'month', 'year'], initial = 'month', id, demo = false }) {
   const [range, setRange] = useState(ranges.includes(initial) ? initial : ranges[0]);
   const current = RANGES.find((r) => r.id === range);
   const total = series ? series[range].reduce((sum, p) => sum + p.value, 0) : 0;
@@ -36,7 +36,7 @@ export default function SalesChartCard({ series, ranges = ['week', 'month', 'yea
           </div>
         )}
       </div>
-      {series ? <SalesChart key={range} series={series[range]} label={current.title} /> : <div className="skeleton" style={{ height: 240 }} />}
+      {series ? <SalesChart key={range} demo={demo} series={series[range]} label={current.title} /> : <div className="skeleton" style={{ height: 240 }} />}
       <div className="legend">
         <span className="legend__item">
           <i className="legend__swatch legend__swatch--now" /> This period

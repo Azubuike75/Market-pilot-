@@ -32,6 +32,16 @@ export default function AppHome() {
           </div>
         </section>
       )}
+      {data && !isNew && (
+        <section className="card panel panel--muted">
+          <h2 className="panel__title">Business intelligence</h2>
+          <p className="panel__text">See profit, reports, product performance and what to restock.</p>
+          <div className="actions">
+            <Button to="/app/insights" size="sm">Open insights</Button>
+            <Button to="/app/assistant" size="sm" variant="secondary">Ask a question</Button>
+          </div>
+        </section>
+      )}
       <StatCards stats={dash?.stats} />
       <SalesChartCard series={dash?.series} />
       <TransactionsCard transactions={dash?.transactions} />

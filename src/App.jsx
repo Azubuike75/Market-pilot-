@@ -20,6 +20,8 @@ import Orders from './pages/app/Orders.jsx';
 import Products from './pages/app/Products.jsx';
 import Payments from './pages/app/Payments.jsx';
 import Settings from './pages/app/Settings.jsx';
+import Insights from './pages/app/Insights.jsx';
+import Assistant from './pages/app/Assistant.jsx';
 
 // layout: 'site' (default) = navbar + footer, 'bare' = page draws its own chrome,
 // 'app' = signed-in area; requires a session.
@@ -34,6 +36,8 @@ const routes = [
   { path: '/reset-password', component: ResetPassword },
   { path: '/dashboard', component: Dashboard, layout: 'bare' },
   { path: '/app', component: AppHome, layout: 'app' },
+  { path: '/app/insights', component: Insights, layout: 'app' },
+  { path: '/app/assistant', component: Assistant, layout: 'app' },
   { path: '/app/orders', component: Orders, layout: 'app' },
   { path: '/app/products', component: Products, layout: 'app' },
   { path: '/app/payments', component: Payments, layout: 'app' },

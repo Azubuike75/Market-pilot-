@@ -80,7 +80,7 @@ export default function Dashboard() {
           </div>
 
           <StatCards stats={data?.stats} />
-          <SalesChartCard id="sales" series={data?.series} />
+          <SalesChartCard id="sales" series={data?.series} demo />
           <TransactionsCard id="transactions" transactions={data?.transactions} />
           <div className="duo duo--end" id="inventory">
             <LowStockCard items={data?.lowStock} />

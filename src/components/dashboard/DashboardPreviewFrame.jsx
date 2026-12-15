@@ -21,7 +21,7 @@ export default function DashboardPreviewFrame() {
           <Badge tone="purple">{DEMO_NOTICE}</Badge>
         </div>
         <StatCards stats={data?.stats} />
-        <SalesChartCard series={data?.series} ranges={['week']} initial="week" />
+        <SalesChartCard demo series={data?.series} ranges={['week']} initial="week" />
         <LowStockCard items={data?.lowStock} limit={2} />
       </div>
       <div className="float-card float-card--top" aria-hidden="true">

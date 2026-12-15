@@ -25,7 +25,7 @@ function smoothPath(points) {
   }, '');
 }
 
-export default function SalesChart({ series, label }) {
+export default function SalesChart({ series, label, demo = false }) {
   const [ref, width] = useMeasure();
   const [active, setActive] = useState(null);
 
@@ -59,14 +59,14 @@ export default function SalesChart({ series, label }) {
   return (
     <div className="chart" ref={ref}>
       <p className="sr-only">
-        {label}. Total {formatNaira(total)}. Highest point {best.label}: {formatNaira(best.value)}. Demonstration data.
+        {label}. Total {formatNaira(total)}. Highest point {best.label}: {formatNaira(best.value)}.{demo ? ' Demonstration data.' : ''}
       </p>
       <svg
         width={width}
         height={HEIGHT}
         viewBox={`0 0 ${width} ${HEIGHT}`}
         role="img"
-        aria-label={`${label} line chart (demonstration data)`}
+        aria-label={`${label} line chart${demo ? ' (demonstration data)' : ''}`}
         onPointerMove={handlePointer}
         onPointerDown={handlePointer}
         onPointerLeave={() => setActive(null)}

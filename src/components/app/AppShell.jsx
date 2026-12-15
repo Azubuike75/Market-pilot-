@@ -7,6 +7,8 @@ import { WorkspaceProvider, useWorkspaceContext } from '../../hooks/WorkspaceCon
 
 const nav = [
   { to: '/app', label: 'Overview', icon: 'grid' },
+  { to: '/app/insights', label: 'Insights', icon: 'analytics' },
+  { to: '/app/assistant', label: 'Assistant', icon: 'sparkles' },
   { to: '/app/orders', label: 'Orders', icon: 'orders' },
   { to: '/app/products', label: 'Products', icon: 'inventory' },
   { to: '/app/payments', label: 'Payments', icon: 'payments' },

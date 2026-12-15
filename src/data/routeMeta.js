@@ -51,6 +51,8 @@ export const routeMeta = [
   },
   { path: '/reset-password', title: 'Choose a new password — MarketPilot', description: 'Choose a new MarketPilot password.', noindex: true },
   { path: '/app', title: 'Overview — MarketPilot', description: 'Your MarketPilot overview.', noindex: true },
+  { path: '/app/insights', title: 'Insights — MarketPilot', description: 'Your business insights.', noindex: true },
+  { path: '/app/assistant', title: 'Assistant — MarketPilot', description: 'Ask about your business.', noindex: true },
   { path: '/app/orders', title: 'Orders — MarketPilot', description: 'Your orders.', noindex: true },
   { path: '/app/products', title: 'Products — MarketPilot', description: 'Your products and stock.', noindex: true },
   { path: '/app/payments', title: 'Payments — MarketPilot', description: 'Payments and expenses.', noindex: true },

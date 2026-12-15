@@ -65,3 +65,34 @@ input.input--select, select.input { appearance: none; padding-right: 40px; backg
 .stats--two .stat__value { font-size: 1.3rem; }
 @media (min-width: 640px) { .stats--two .stat__value { font-size: 1.6rem; } }
 code { font-size: 0.9em; background: var(--soft); padding: 1px 6px; border-radius: 6px; }
+
+/* Phase 2: insights and assistant */
+.stats--insights { grid-template-columns: 1fr 1fr; }
+@media (min-width: 1024px) { .stats--insights { grid-template-columns: repeat(4, 1fr); } }
+.stats__note { grid-column: 1 / -1; }
+.trendtext { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.trendtext--good { color: var(--green-700); }
+.trendtext--bad { color: var(--red-700); }
+.bullets { display: grid; gap: 8px; padding-left: 18px; list-style: disc; font-size: 0.93rem; }
+.pre { white-space: pre-wrap; }
+.trend { display: flex; gap: 4px; }
+.trend__col { flex: 1; display: grid; border: 0; background: transparent; padding: 0; border-radius: 6px; }
+.trend__col.is-active { background: var(--soft); }
+.trend__up, .trend__down { display: flex; flex-direction: column; justify-content: flex-end; }
+.trend__up { height: 140px; border-bottom: 1px solid var(--line-strong); }
+.trend__down { height: 70px; justify-content: flex-start; }
+.trend__down i { height: 100%; background: #d6334f; border-radius: 0 0 4px 4px; }
+.trend__up i { background: var(--purple-600); border-radius: 4px 4px 0 0; }
+.trend__axis { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+.chat { display: grid; gap: 12px; }
+.chat__q { font-weight: 600; color: var(--ink); }
+.suggest { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggest .chip { padding: 8px 14px; text-align: left; }
+.ask { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ask:has(.micbtn) { grid-template-columns: 1fr auto auto; }
+.micbtn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; color: var(--navy-900); }
+.micbtn:disabled { opacity: 0.5; }
+.micbtn.is-listening { background: #d6334f; border-color: #d6334f; color: #fff; animation: micpulse 1.2s ease-in-out infinite; }
+@keyframes micpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 51, 79, 0.45); } 50% { box-shadow: 0 0 0 12px rgba(214, 51, 79, 0); } }
+.voicebar { display: grid; gap: 8px; justify-items: start; }
+.voicebar .chip { display: inline-flex; align-items: center; gap: 8px; }

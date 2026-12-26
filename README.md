@@ -81,3 +81,4 @@ src/
 ## Phase 2.5: Delivery and waybills
 
 See `PHASE2_5.md`. Run `supabase/phase2_5_delivery.sql` once in the Supabase SQL Editor.
+

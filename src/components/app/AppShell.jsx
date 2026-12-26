@@ -10,6 +10,7 @@ const nav = [
   { to: '/app/insights', label: 'Insights', icon: 'analytics' },
   { to: '/app/assistant', label: 'Assistant', icon: 'sparkles' },
   { to: '/app/orders', label: 'Orders', icon: 'orders' },
+  { to: '/app/deliveries', label: 'Deliveries', icon: 'truck' },
   { to: '/app/products', label: 'Products', icon: 'inventory' },
   { to: '/app/payments', label: 'Payments', icon: 'payments' },
   { to: '/app/settings', label: 'Settings', icon: 'users' },

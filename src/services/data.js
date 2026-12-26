@@ -10,12 +10,14 @@ const done = ({ data, error }) =>
 // Loads the most recent 1,000 orders and payments (the API's default page size).
 export async function loadWorkspace() {
   if (!supabase) return notConnected;
-  const [business, products, orders, payments, expenses] = await Promise.all([
+  const [business, products, orders, payments, expenses, deliveries] = await Promise.all([
     supabase.from('businesses').select('*'),
     supabase.from('products').select('*').order('name', { ascending: true }),
     supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(1000),
     supabase.from('payments').select('*').order('paid_at', { ascending: false }).limit(1000),
     supabase.from('expenses').select('*').order('spent_on', { ascending: false }).limit(1000),
+    // Delivery is optional: if its database script has not been run yet, everything else still loads.
+    supabase.from('deliveries').select('*').order('created_at', { ascending: false }).limit(1000),
   ]);
   const failed = [business, products, orders, payments, expenses].find((r) => r.error);
   if (failed) return done(failed);
@@ -26,6 +28,8 @@ export async function loadWorkspace() {
       orders: orders.data,
       payments: payments.data,
       expenses: expenses.data,
+      deliveries: deliveries.error ? [] : deliveries.data,
+      deliveryError: deliveries.error ? deliveries.error.message : null,
     },
     error: null,
   };
@@ -79,3 +83,6 @@ export const deleteExpense = async (id) =>
 
 export const updateBusinessName = async (id, name) =>
   supabase ? done(await supabase.from('businesses').update({ name }).eq('id', id)) : notConnected;
+
+export const updateBusinessProfile = async (id, { name, phone, address }) =>
+  supabase ? done(await supabase.from('businesses').update({ name, phone: phone || null, address: address || null }).eq('id', id)) : notConnected;

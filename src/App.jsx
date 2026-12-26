@@ -22,6 +22,8 @@ import Payments from './pages/app/Payments.jsx';
 import Settings from './pages/app/Settings.jsx';
 import Insights from './pages/app/Insights.jsx';
 import Assistant from './pages/app/Assistant.jsx';
+import Deliveries from './pages/app/Deliveries.jsx';
+import Track from './pages/Track.jsx';
 
 // layout: 'site' (default) = navbar + footer, 'bare' = page draws its own chrome,
 // 'app' = signed-in area; requires a session.
@@ -34,11 +36,13 @@ const routes = [
   { path: '/signup', component: Signup },
   { path: '/forgot-password', component: ForgotPassword },
   { path: '/reset-password', component: ResetPassword },
+  { path: '/track', component: Track, layout: 'bare' },
   { path: '/dashboard', component: Dashboard, layout: 'bare' },
   { path: '/app', component: AppHome, layout: 'app' },
   { path: '/app/insights', component: Insights, layout: 'app' },
   { path: '/app/assistant', component: Assistant, layout: 'app' },
   { path: '/app/orders', component: Orders, layout: 'app' },
+  { path: '/app/deliveries', component: Deliveries, layout: 'app' },
   { path: '/app/products', component: Products, layout: 'app' },
   { path: '/app/payments', component: Payments, layout: 'app' },
   { path: '/app/settings', component: Settings, layout: 'app' },

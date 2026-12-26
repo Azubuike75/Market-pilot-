@@ -96,3 +96,31 @@ code { font-size: 0.9em; background: var(--soft); padding: 1px 6px; border-radiu
 @keyframes micpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 51, 79, 0.45); } 50% { box-shadow: 0 0 0 12px rgba(214, 51, 79, 0); } }
 .voicebar { display: grid; gap: 8px; justify-items: start; }
 .voicebar .chip { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Phase 2.5: delivery */
+.delivery { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.delivery__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.delivery__head .order__h { margin: 0; }
+.delivery__empty { display: grid; gap: 10px; justify-items: start; font-size: 0.93rem; color: var(--muted); }
+.delivery__actions { flex-wrap: wrap; }
+.delivery__note { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+.delivery__money { margin-top: 10px; }
+.delivery__rider { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+.kv__right { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; }
+.input--area { min-height: 84px; resize: vertical; padding-top: 12px; font: inherit; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 0.93rem; min-height: 40px; }
+.check input { width: 20px; height: 20px; accent-color: var(--purple-600); flex: none; }
+.dsum { display: grid; gap: 4px; }
+.track { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 18px; }
+.track__card { padding: 20px; display: grid; gap: 14px; }
+.track__steps { display: grid; gap: 0; }
+.track__step { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding-bottom: 14px; position: relative; font-size: 0.95rem; color: var(--muted); }
+.track__step::before { content: ''; position: absolute; left: 13px; top: 26px; bottom: 0; width: 2px; background: var(--line); }
+.track__step:last-child::before { display: none; }
+.track__dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line-strong); background: #fff; display: grid; place-items: center; color: #fff; }
+.track__step.is-done { color: var(--ink); }
+.track__step.is-done .track__dot { background: var(--purple-600); border-color: var(--purple-600); }
+.track__step.is-now { color: var(--ink); font-weight: 600; }
+.track__step.is-now .track__dot { border-color: var(--purple-600); box-shadow: 0 0 0 4px rgba(96, 53, 224, 0.18); }
+.track__step small { display: block; font-weight: 400; color: var(--muted); }

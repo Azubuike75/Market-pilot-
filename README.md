@@ -78,7 +78,6 @@ src/
 - Colours and radii: `src/styles/tokens.css`
 - Demonstration numbers: `src/data/demo.js`
 
-- 
--               
+## Phase 2.5: Delivery and waybills
 
-
+See `PHASE2_5.md`. Run `supabase/phase2_5_delivery.sql` once in the Supabase SQL Editor.

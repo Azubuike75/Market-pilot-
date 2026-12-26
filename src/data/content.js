@@ -161,6 +161,10 @@ export const faqs = [
     a: 'Small and medium-sized businesses that sell products, such as shops, wholesalers and online sellers. We are starting in Nigeria and plan to support other countries later.',
   },
   {
+    q: 'Does MarketPilot book deliveries for me?',
+    a: 'No. You record the delivery details and your own rider or courier, and MarketPilot creates a waybill and a tracking page. It is not a logistics company and does not book couriers. Connections to providers such as GIG Logistics, Kwik or Sendbox may come later; none exist today.',
+  },
+  {
     q: 'Will it work on my phone?',
     a: 'Yes. The website and dashboard are designed for phones first, and also work on tablets and computers.',
   },
@@ -176,6 +180,11 @@ export const roadmap = [
     title: 'Accounts and core tools',
     status: 'Next',
     text: 'Sign-up and login, then orders, products, stock levels and payment records.',
+  },
+  {
+    title: 'Delivery and waybills',
+    status: 'Now',
+    text: 'Record delivery details on an order, print a waybill, update the delivery status and share a tracking link. Courier booking through GIG Logistics, Kwik or Sendbox may come later and is not available yet.',
   },
   {
     title: 'Subscriptions and online store',

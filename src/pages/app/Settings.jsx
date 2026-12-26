@@ -7,7 +7,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import { useAuth } from '../../lib/auth.jsx';
 import { useRouter } from '../../lib/router.jsx';
 import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
-import { updateBusinessName } from '../../services/data.js';
+import { updateBusinessProfile } from '../../services/data.js';
 import { signOut } from '../../services/auth.js';
 
 export default function Settings() {
@@ -15,12 +15,18 @@ export default function Settings() {
   const { navigate } = useRouter();
   const { data, loading, error, reload } = useWorkspaceContext();
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
   const [fieldError, setFieldError] = useState('');
   const [status, setStatus] = useState({ tone: '', text: '' });
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (data?.business) setName(data.business.name);
+    if (data?.business) {
+      setName(data.business.name);
+      setPhone(data.business.phone || '');
+      setAddress(data.business.address || '');
+    }
   }, [data?.business?.id]);
 
   const save = async (e) => {
@@ -31,7 +37,7 @@ export default function Settings() {
     }
     setFieldError('');
     setBusy(true);
-    const { error: err } = await updateBusinessName(data.business.id, name.trim());
+    const { error: err } = await updateBusinessProfile(data.business.id, { name: name.trim(), phone: phone.trim(), address: address.trim() });
     setBusy(false);
     if (err) setStatus({ tone: 'warning', text: err.message });
     else {
@@ -47,6 +53,8 @@ export default function Settings() {
         <form className="card panel form" onSubmit={save} noValidate>
           <h2 className="panel__title">Business</h2>
           <Field id="bname" label="Business name" value={name} onChange={(e) => setName(e.target.value)} error={fieldError} />
+          <Field id="bphone" label="Business phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint="Printed on waybills." optional />
+          <Field id="baddr" label="Business address" value={address} onChange={(e) => setAddress(e.target.value)} hint="Printed on waybills as the sender." optional />
           {status.text && <Notice tone={status.tone}>{status.text}</Notice>}
           <div><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button></div>
         </form>

@@ -4,6 +4,8 @@ import Button from '../ui/Button.jsx';
 import Field from '../ui/Field.jsx';
 import Select from '../ui/Select.jsx';
 import Notice from '../ui/Notice.jsx';
+import DeliverySection from './DeliverySection.jsx';
+import { statusLabel as deliveryLabel, statusTone as deliveryTone } from '../../lib/delivery.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { orderPayment } from '../../lib/analytics.js';
 import { formatNaira, formatWhen, methodLabel, METHODS, orderRef, formatDate } from '../../lib/format.js';
@@ -13,7 +15,7 @@ const statusTone = { new: 'purple', packed: 'amber', delivered: 'green', cancell
 const statusLabel = { new: 'New', packed: 'Packed', delivered: 'Delivered', cancelled: 'Cancelled' };
 const payTone = { Paid: 'green', 'Part-paid': 'amber', Unpaid: 'red', Cancelled: 'neutral' };
 
-export default function OrderCard({ order, payments, onChanged, defaultOpen = false }) {
+export default function OrderCard({ order, payments, delivery = null, business = null, deliveryError = null, onChanged, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   const [message, setMessage] = useState('');
   const [amount, setAmount] = useState('');
@@ -69,6 +71,7 @@ export default function OrderCard({ order, payments, onChanged, defaultOpen = fa
           <span className="order__badges">
             <Badge tone={statusTone[order.status]}>{statusLabel[order.status]}</Badge>
             <Badge tone={payTone[info.status]}>{info.status}</Badge>
+            {delivery && delivery.status !== 'draft' && <Badge tone={deliveryTone(delivery.status)}>{deliveryLabel(delivery.status)}</Badge>}
           </span>
         </span>
       </button>
@@ -122,6 +125,8 @@ export default function OrderCard({ order, payments, onChanged, defaultOpen = fa
               </form>
             )}
           </section>
+
+          <DeliverySection order={order} delivery={delivery} business={business} items={items.data} onChanged={onChanged} setupError={Boolean(deliveryError)} />
 
           {order.status !== 'cancelled' && (
             <Select id={`status-${order.id}`} label="Order status" value={order.status} onChange={changeStatus} disabled={busy}>

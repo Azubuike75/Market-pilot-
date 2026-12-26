@@ -14,6 +14,7 @@ const FILTERS = [
   ['packed', 'Packed'],
   ['delivered', 'Delivered'],
   ['unpaid', 'Unpaid'],
+  ['to_deliver', 'To deliver'],
   ['cancelled', 'Cancelled'],
 ];
 
@@ -25,15 +26,20 @@ export default function Orders() {
 
   const orders = data?.orders ?? [];
   const payments = data?.payments ?? [];
+  const deliveryByOrder = useMemo(() => Object.fromEntries((data?.deliveries ?? []).map((d) => [d.order_id, d])), [data?.deliveries]);
 
   const shown = useMemo(
     () =>
       orders.filter((o) => {
         if (filter === 'all') return true;
+        if (filter === 'to_deliver') {
+          const d = deliveryByOrder[o.id];
+          return o.status !== 'cancelled' && d && ['awaiting_dispatch', 'ready_for_pickup', 'dispatched', 'in_transit'].includes(d.status);
+        }
         if (filter === 'unpaid') return o.status !== 'cancelled' && orderPayment(o, payments).balance > 0;
         return o.status === filter;
       }),
-    [orders, payments, filter],
+    [orders, payments, filter, deliveryByOrder],
   );
 
   return (
@@ -76,7 +82,7 @@ export default function Orders() {
             ) : (
               <ul className="rows">
                 {shown.map((o) => (
-                  <OrderCard key={o.id} order={o} payments={payments} onChanged={reload} defaultOpen={hash === `#order-${o.id}`} />
+                  <OrderCard key={o.id} order={o} payments={payments} delivery={deliveryByOrder[o.id] ?? null} business={data?.business} deliveryError={data?.deliveryError} onChanged={reload} defaultOpen={hash === `#order-${o.id}`} />
                 ))}
               </ul>
             )}

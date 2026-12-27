@@ -124,3 +124,19 @@ code { font-size: 0.9em; background: var(--soft); padding: 1px 6px; border-radiu
 .track__step.is-now { color: var(--ink); font-weight: 600; }
 .track__step.is-now .track__dot { border-color: var(--purple-600); box-shadow: 0 0 0 4px rgba(96, 53, 224, 0.18); }
 .track__step small { display: block; font-weight: 400; color: var(--muted); }
+
+/* Phase 3: billing */
+.billing__current { display: grid; gap: 14px; }
+.usage { display: grid; gap: 6px; }
+.usage__row { display: flex; justify-content: space-between; gap: 10px; font-size: 0.93rem; }
+.usage__row strong { color: var(--ink); }
+.usage__bar { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.usage__bar span { display: block; height: 100%; background: var(--purple-600); border-radius: 99px; }
+.usage__bar span.is-near { background: var(--amber-600, #b7791f); }
+.usage__bar span.is-full { background: var(--red-700); }
+.plans--billing { display: grid; gap: 14px; margin: 16px 0; }
+@media (min-width: 900px) { .plans--billing { grid-template-columns: repeat(3, 1fr); } }
+.plans--billing .plan { padding: 20px; display: grid; gap: 12px; align-content: start; }
+.plans--billing .plan--current { outline: 2px solid var(--purple-600); }
+.plans--billing .plan__price strong { font-size: 1.5rem; color: var(--ink); }
+.plans--billing .plan__price span { color: var(--muted); font-size: 0.9rem; }

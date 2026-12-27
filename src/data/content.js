@@ -142,7 +142,7 @@ export const faqs = [
   },
   {
     q: 'Does MarketPilot take payments for me?',
-    a: 'No. Payment tracking is for recording payments you receive, such as bank transfers or cash. We have not connected any payment provider, and subscription billing will be added later.',
+    a: 'No. Payment tracking is for recording payments you receive, such as bank transfers or cash. This is separate from MarketPilot’s own subscription, which is paid through Paystack and is currently in test mode.',
   },
   {
     q: 'Are the prices final?',
@@ -189,7 +189,7 @@ export const roadmap = [
   {
     title: 'Subscriptions and online store',
     status: 'Later',
-    text: 'Paid plans with real billing, and shareable online stores.',
+    text: 'Paid plans are being tested with Paystack (test mode, 30 days per payment). Real billing and shareable online stores come later.',
   },
   {
     title: 'AI assistant and expansion',

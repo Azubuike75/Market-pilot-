@@ -17,7 +17,7 @@ export const routeMeta = [
     path: '/pricing',
     title: 'Pricing — MarketPilot',
     description:
-      'Introductory proposed pricing: Free, Starter ₦3,000/month, Business ₦7,500/month and Professional ₦15,000/month. Subscriptions are not active yet.',
+      'Introductory proposed pricing: Free, Starter ₦3,000/month, Business ₦7,500/month and Professional ₦15,000/month. Subscriptions are in test mode.',
   },
   {
     path: '/about',
@@ -58,6 +58,7 @@ export const routeMeta = [
   { path: '/app/deliveries', title: 'Deliveries — MarketPilot', description: 'Your deliveries and waybills.', noindex: true },
   { path: '/app/products', title: 'Products — MarketPilot', description: 'Your products and stock.', noindex: true },
   { path: '/app/payments', title: 'Payments — MarketPilot', description: 'Payments and expenses.', noindex: true },
+  { path: '/app/billing', title: 'Billing — MarketPilot', description: 'Your plan and billing.', noindex: true },
   { path: '/app/settings', title: 'Settings — MarketPilot', description: 'Account and business settings.', noindex: true },
 ];
 

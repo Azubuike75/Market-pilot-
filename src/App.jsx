@@ -24,6 +24,7 @@ import Insights from './pages/app/Insights.jsx';
 import Assistant from './pages/app/Assistant.jsx';
 import Deliveries from './pages/app/Deliveries.jsx';
 import Track from './pages/Track.jsx';
+import Billing from './pages/app/Billing.jsx';
 
 // layout: 'site' (default) = navbar + footer, 'bare' = page draws its own chrome,
 // 'app' = signed-in area; requires a session.
@@ -45,6 +46,7 @@ const routes = [
   { path: '/app/deliveries', component: Deliveries, layout: 'app' },
   { path: '/app/products', component: Products, layout: 'app' },
   { path: '/app/payments', component: Payments, layout: 'app' },
+  { path: '/app/billing', component: Billing, layout: 'app' },
   { path: '/app/settings', component: Settings, layout: 'app' },
 ];
 

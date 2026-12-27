@@ -16,8 +16,8 @@ export default function Pricing() {
             Four packages, priced in naira. Start free and move up when your business needs more.
           </p>
           <Notice title="These packages are proposals">
-            Subscription payments are not available yet and no payment provider is connected. Prices and included
-            features may change before launch.
+            Subscriptions are being tested with Paystack in test mode, so no real money is charged yet. Each payment
+            buys 30 days and does not renew by itself. Prices and included features may change before launch.
           </Notice>
         </div>
       </section>

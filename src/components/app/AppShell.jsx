@@ -13,6 +13,7 @@ const nav = [
   { to: '/app/deliveries', label: 'Deliveries', icon: 'truck' },
   { to: '/app/products', label: 'Products', icon: 'inventory' },
   { to: '/app/payments', label: 'Payments', icon: 'payments' },
+  { to: '/app/billing', label: 'Billing', icon: 'naira' },
   { to: '/app/settings', label: 'Settings', icon: 'users' },
 ];
 

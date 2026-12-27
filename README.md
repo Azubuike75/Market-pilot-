@@ -85,3 +85,4 @@ See `PHASE2_5.md`. Run `supabase/phase2_5_delivery.sql` once in the Supabase SQL
 ## Phase 3: Paystack subscriptions
 
 See `PHASE3.md`. Run `supabase/phase3_billing.sql`, deploy the `paystack-billing` function and set its two secrets.
+

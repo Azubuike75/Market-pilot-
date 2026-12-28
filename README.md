@@ -89,3 +89,4 @@ See `PHASE4.md`. Run `supabase/phase4_store_rider.sql` in 4 pieces.
 ## Phase 3: Paystack subscriptions
 
 See `PHASE3.md`. Run `supabase/phase3_billing.sql`, deploy the `paystack-billing` function and set its two secrets.
+

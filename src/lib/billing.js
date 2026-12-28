@@ -17,7 +17,7 @@ export const usage = (used, limit) => ({
 export const daysLeft = (iso, now = new Date()) => {
   if (!iso) return null;
   const ms = new Date(iso).getTime() - now.getTime();
-  return ms <= 0 ? 0 : Math.ceil(ms / 86400000);
+  return ms <= 0 ? 0 : Math.max(1, Math.floor(ms / 86400000));
 };
 
 export function describeBilling(b, now = new Date()) {

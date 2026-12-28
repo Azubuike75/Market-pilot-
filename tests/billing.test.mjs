@@ -103,15 +103,46 @@ test('verify with no reference finds pending payments (browser closed too early)
   assert.deepEqual((await call({ action: 'verify' }))[1].activated, ['starter']);
 });
 
+test('uses the new secret key without a Bearer header, and reports a refused key', async () => {
+  reset();
+  const e = { ...env, SUPABASE_SERVICE_ROLE_KEY: '', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_xyz"}' };
+  assert.equal((await call({ action: 'checkout', plan: 'starter' }, e))[0], 200);
+  const rest = calls.find((c) => c.url.includes('/rest/v1/businesses'));
+  assert.equal(rest.headers.apikey, 'sb_secret_xyz');
+  assert.equal(rest.headers.Authorization, undefined);
+  reset();
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (url.includes('/rest/v1/businesses') ? { ok: false, json: async () => ({ message: 'Invalid API key' }) } : real(url, init));
+  const [status, out] = await call({ action: 'checkout', plan: 'starter' });
+  assert.equal(status, 502);
+  assert.match(out.error, /could not read your account/);
+});
+
 test('plan helpers', () => {
   assert.equal(usage(25, 25).full, true);
   assert.equal(usage(21, 25).near, true);
   assert.equal(usage(5, null).unlimited, true);
   assert.equal(daysLeft('2026-01-31T12:00:00Z', new Date('2026-01-30T13:00:00Z')), 1);
+  assert.equal(daysLeft('2026-02-01T05:00:00Z', new Date('2026-01-02T01:00:00Z')), 30);
   assert.equal(daysLeft('2026-01-01T00:00:00Z', new Date('2026-01-30T13:00:00Z')), 0);
   const v = describeBilling({ plan: 'free', limits: { products: 25, orders: 50 }, products_used: 10, orders_used: 50, pending: 0 });
   assert.equal(v.paid, false);
   assert.equal(v.orders.full, true);
   assert.equal(buttonLabel('starter', 'starter', 3000), 'Renew for 30 days (₦3,000)');
   assert.equal(buttonLabel('free', 'business', 7500), 'Pay ₦7,500 for 30 days');
+});
+
+test('falls back to the next key when the first is refused', async () => {
+  reset();
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) =>
+    url.includes('/rest/v1/businesses') && init.headers.apikey === 'sb_secret_bad'
+      ? { ok: false, status: 401, text: async () => '{"message":"Invalid API key"}' }
+      : real(url, init);
+  const e = { ...env, SUPABASE_SECRET_KEYS: '{"default":"sb_secret_bad"}', SUPABASE_SERVICE_ROLE_KEY: 'eyJgood' };
+  assert.equal((await call({ action: 'checkout', plan: 'starter' }, e))[0], 200);
+  globalThis.fetch = async (url, init) => (url.includes('/rest/v1/businesses') ? { ok: false, status: 401, text: async () => 'Invalid API key' } : real(url, init));
+  const [status, out] = await call({ action: 'checkout', plan: 'starter' }, e);
+  assert.equal(status, 502);
+  assert.match(out.error, /401 Invalid API key/);
 });

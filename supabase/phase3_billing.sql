@@ -70,7 +70,7 @@ begin
     'limits', public.plan_limits(p),
     'products_used', (select count(*) from public.products where business_id = biz),
     'orders_used', (select count(*) from public.orders where business_id = biz and status <> 'cancelled' and created_at >= month_start),
-    'pending', (select count(*) from public.billing_payments where business_id = biz and status = 'pending')
+    'pending', (select count(*) from public.billing_payments where business_id = biz and status = 'pending' and created_at > now() - interval '3 days')
   );
 end;
 $$;
@@ -148,3 +148,8 @@ end;
 $$;
 revoke all on function public.activate_paid(text) from public, anon, authenticated;
 grant execute on function public.activate_paid(text) to service_role;
+
+-- The payment function runs as service_role. Some projects do not give that role access to tables created
+-- by hand, so grant exactly what the function needs.
+grant select on public.businesses to service_role;
+grant select, insert, update on public.billing_payments to service_role;

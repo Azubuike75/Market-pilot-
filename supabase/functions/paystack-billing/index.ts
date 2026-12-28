@@ -2,7 +2,7 @@
 // Secrets (Supabase -> Edge Functions -> Secrets):
 //   PAYSTACK_SECRET_KEY   sk_test_... while testing, sk_live_... later. Never put it anywhere else.
 //   SITE_URL              your site, for example https://market-pilot.myth-e07.workers.dev
-// SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+// SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SECRET_KEYS (or the older SUPABASE_SERVICE_ROLE_KEY) are provided by Supabase automatically.
 // Prices are decided here, never by the browser. Keep them equal to src/data/content.js.
 
 const PRICES = { starter: 3000, business: 7500, professional: 15000 };
@@ -15,10 +15,21 @@ const cors = {
 const reply = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
+function serverKeys(env) {
+  const out = [];
+  try {
+    for (const k of Object.values(JSON.parse(env.SUPABASE_SECRET_KEYS || '{}'))) if (typeof k === 'string' && k) out.push(k);
+  } catch (_e) { /* ignore */ }
+  if (env.SUPABASE_SERVICE_ROLE_KEY) out.push(env.SUPABASE_SERVICE_ROLE_KEY);
+  return out;
+}
+const headersFor = (key) => (key.startsWith('eyJ') ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key });
+
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return reply({ error: 'Use POST.' }, 405);
-  if (!env.PAYSTACK_SECRET_KEY || !env.SITE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+  const keys = serverKeys(env);
+  if (!env.PAYSTACK_SECRET_KEY || !env.SITE_URL || !keys.length) {
     return reply({ error: 'Billing is not set up yet.' }, 503);
   }
   const mode = env.PAYSTACK_SECRET_KEY.startsWith('sk_live') ? 'live' : 'test';
@@ -29,11 +40,20 @@ export async function handle(req, env) {
   if (!who.ok) return reply({ error: 'Please log in again.' }, 401);
   const user = await who.json();
 
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  let auth;
+  let bizRes;
+  let why = '';
+  for (const k of keys) {
+    auth = headersFor(k);
+    bizRes = await fetch(`${env.SUPABASE_URL}/rest/v1/businesses?owner_id=eq.${encodeURIComponent(user.id)}&select=id`, { headers: auth });
+    if (bizRes.ok) break;
+    why = `${bizRes.status} ${(await (bizRes.text ? bizRes.text() : Promise.resolve('')).catch(() => '')).slice(0, 150)}`;
+  }
+  if (!bizRes.ok) return reply({ error: `Billing could not read your account (${why}).` }, 502);
   const db = (path, init = {}) =>
     fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
       ...init,
-      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(init.headers || {}) },
+      headers: { ...auth, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(init.headers || {}) },
     });
   const paystack = (path, init = {}) =>
     fetch(`https://api.paystack.co${path}`, {
@@ -41,7 +61,7 @@ export async function handle(req, env) {
       headers: { Authorization: `Bearer ${env.PAYSTACK_SECRET_KEY}`, 'Content-Type': 'application/json' },
     });
 
-  const biz = await (await db(`businesses?owner_id=eq.${encodeURIComponent(user.id)}&select=id`)).json();
+  const biz = await bizRes.json().catch(() => null);
   const businessId = biz?.[0]?.id;
   if (!businessId) return reply({ error: 'No business found for this account.' }, 404);
 
@@ -94,7 +114,7 @@ export async function handle(req, env) {
       if (res.ok && t?.status === 'success' && t.amount === Number(row.amount_kobo) && t.currency === 'NGN') {
         const act = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/activate_paid`, {
           method: 'POST',
-          headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          headers: { ...auth, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p_reference: row.reference }),
         });
         const done = await act.json().catch(() => ({}));

@@ -12,8 +12,11 @@ import {
 } from '../../lib/delivery.js';
 import { confirmDelivery, saveDelivery, setDeliveryStatus, updateDeliveryMoney } from '../../services/delivery.js';
 import { downloadWaybill, printWaybill } from '../../lib/waybillPdf.js';
+import { riderUrl } from '../../lib/store.js';
+import { resetRiderLink } from '../../services/store.js';
 
 const urlFor = (d) => trackingUrl(d.tracking_token, window.location.origin, BASE);
+const riderLink = (d) => riderUrl(d.rider_token, window.location.origin, BASE);
 
 export default function DeliverySection({ order, delivery, business, items, onChanged, setupError }) {
   const cancelled = order.status === 'cancelled';
@@ -83,6 +86,16 @@ export default function DeliverySection({ order, delivery, business, items, onCh
       setMessage(`Could not create the PDF: ${err.message}`);
     }
     setBusy(false);
+  };
+
+  const copyRider = async () => {
+    try {
+      await navigator.clipboard.writeText(riderLink(delivery));
+      setCopied('rider');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this link', riderLink(delivery));
+    }
   };
 
   const copy = async () => {
@@ -185,11 +198,23 @@ export default function DeliverySection({ order, delivery, business, items, onCh
               <div>
                 <h4 className="order__h">Customer tracking link</h4>
                 <div className="rowcard__actions">
-                  <Button variant="secondary" size="sm" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</Button>
+                  <Button variant="secondary" size="sm" onClick={copy}>{copied === true ? 'Copied' : 'Copy link'}</Button>
                   <a className="linkbtn" href={urlFor(delivery)} target="_blank" rel="noreferrer">Open</a>
                 </div>
                 <p className="delivery__note">Anyone with this link sees the status, city and your business name. Not the phone number, street address or prices.</p>
               </div>
+
+              {delivery.rider_token && (
+                <div>
+                  <h4 className="order__h">Rider link</h4>
+                  <div className="rowcard__actions">
+                    <Button variant="secondary" size="sm" onClick={copyRider}>{copied === 'rider' ? 'Copied' : 'Copy link'}</Button>
+                    <a className="linkbtn" href={`https://wa.me/?text=${encodeURIComponent(`Delivery job ${delivery.waybill_no}: ${riderLink(delivery)}`)}`} target="_blank" rel="noreferrer">Send on WhatsApp</a>
+                    <button type="button" className="linkbtn" disabled={busy} onClick={() => { if (window.confirm('Make the old rider link stop working and create a new one?')) run(resetRiderLink(delivery.id)); }}>New link</button>
+                  </div>
+                  <p className="delivery__note">The rider opens this link (no sign-in) and taps Picked up, On the way, Delivered or Could not deliver. They see the address, phone and items, never prices. Only share it with the rider for this job.</p>
+                </div>
+              )}
 
               <div>
                 <h4 className="order__h">Delivery money</h4>

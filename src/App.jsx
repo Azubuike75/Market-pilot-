@@ -24,6 +24,12 @@ import Insights from './pages/app/Insights.jsx';
 import Assistant from './pages/app/Assistant.jsx';
 import Deliveries from './pages/app/Deliveries.jsx';
 import Track from './pages/Track.jsx';
+import Store from './pages/Store.jsx';
+import Rider from './pages/Rider.jsx';
+import Privacy from './pages/Privacy.jsx';
+import Terms from './pages/Terms.jsx';
+import Refunds from './pages/Refunds.jsx';
+import Contact from './pages/Contact.jsx';
 import Billing from './pages/app/Billing.jsx';
 
 // layout: 'site' (default) = navbar + footer, 'bare' = page draws its own chrome,
@@ -33,11 +39,17 @@ const routes = [
   { path: '/features', component: Features },
   { path: '/pricing', component: Pricing },
   { path: '/about', component: About },
+  { path: '/contact', component: Contact },
+  { path: '/privacy', component: Privacy },
+  { path: '/terms', component: Terms },
+  { path: '/refunds', component: Refunds },
   { path: '/login', component: Login },
   { path: '/signup', component: Signup },
   { path: '/forgot-password', component: ForgotPassword },
   { path: '/reset-password', component: ResetPassword },
   { path: '/track', component: Track, layout: 'bare' },
+  { path: '/store', component: Store, layout: 'bare' },
+  { path: '/rider', component: Rider, layout: 'bare' },
   { path: '/dashboard', component: Dashboard, layout: 'bare' },
   { path: '/app', component: AppHome, layout: 'app' },
   { path: '/app/insights', component: Insights, layout: 'app' },

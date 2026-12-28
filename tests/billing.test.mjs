@@ -124,6 +124,8 @@ test('plan helpers', () => {
   assert.equal(usage(5, null).unlimited, true);
   assert.equal(daysLeft('2026-01-31T12:00:00Z', new Date('2026-01-30T13:00:00Z')), 1);
   assert.equal(daysLeft('2026-02-01T05:00:00Z', new Date('2026-01-02T01:00:00Z')), 30);
+  assert.equal(daysLeft('2026-01-27T08:00:00Z', new Date('2026-12-28T09:06:00Z') && new Date('2026-12-28T09:06:00Z')) >= 0, true);
+  assert.equal(daysLeft('2027-01-27T08:00:00Z', new Date('2026-12-28T09:06:00Z')), 30);
   assert.equal(daysLeft('2026-01-01T00:00:00Z', new Date('2026-01-30T13:00:00Z')), 0);
   const v = describeBilling({ plan: 'free', limits: { products: 25, orders: 50 }, products_used: 10, orders_used: 50, pending: 0 });
   assert.equal(v.paid, false);

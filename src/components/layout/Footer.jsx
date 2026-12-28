@@ -15,7 +15,16 @@ const columns = [
     title: 'Company',
     links: [
       { to: '/about', label: 'About' },
+      { to: '/contact', label: 'Contact' },
       { to: '/', label: 'Home' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { to: '/privacy', label: 'Privacy Policy' },
+      { to: '/terms', label: 'Terms of Service' },
+      { to: '/refunds', label: 'Refund Policy' },
     ],
   },
   {

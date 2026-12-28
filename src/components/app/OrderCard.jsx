@@ -69,6 +69,7 @@ export default function OrderCard({ order, payments, delivery = null, business =
         <span className="order__sum">
           <strong>{formatNaira(order.total)}</strong>
           <span className="order__badges">
+            {order.source === 'store' && <Badge tone="purple">Online store</Badge>}
             <Badge tone={statusTone[order.status]}>{statusLabel[order.status]}</Badge>
             <Badge tone={payTone[info.status]}>{info.status}</Badge>
             {delivery && delivery.status !== 'draft' && <Badge tone={deliveryTone(delivery.status)}>{deliveryLabel(delivery.status)}</Badge>}

@@ -6,6 +6,7 @@ import TransactionsCard from '../../components/dashboard/TransactionsCard.jsx';
 import LowStockCard from '../../components/dashboard/LowStockCard.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import Button from '../../components/ui/Button.jsx';
+import GettingStarted from '../../components/app/GettingStarted.jsx';
 import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 import { buildDashboard } from '../../lib/analytics.js';
 
@@ -22,6 +23,7 @@ export default function AppHome() {
           {error.message} If you have just set up the database, check that the schema was run in Supabase.
         </Notice>
       )}
+      {data && <GettingStarted data={data} />}
       {isNew && (
         <section className="card panel empty">
           <h2>Welcome to MarketPilot</h2>

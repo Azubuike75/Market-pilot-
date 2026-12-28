@@ -80,8 +80,9 @@ export const features = [
       'Your products and prices, kept in sync with stock',
       'A link you can share on social media',
       'Orders arrive in your dashboard',
+      'Customers pay you directly by bank transfer',
     ],
-    status: 'Planned',
+    status: 'Now',
   },
 ];
 
@@ -114,7 +115,7 @@ export const plans = [
       'Unlimited products',
       'Financial analytics',
       'Low-stock alerts',
-      'Online store (planned)',
+      'Online store',
       'Priority email support',
     ],
   },
@@ -187,9 +188,14 @@ export const roadmap = [
     text: 'Record delivery details on an order, print a waybill, update the delivery status and share a tracking link. Courier booking through GIG Logistics, Kwik or Sendbox may come later and is not available yet.',
   },
   {
-    title: 'Subscriptions and online store',
-    status: 'Later',
-    text: 'Paid plans are being tested with Paystack (test mode, 30 days per payment). Real billing and shareable online stores come later.',
+    title: 'Subscriptions',
+    status: 'Now',
+    text: 'Paid plans are paid with Paystack, once per month (30 days per payment, no auto-renew).',
+  },
+  {
+    title: 'Online store and rider link',
+    status: 'Now',
+    text: 'Share a store link. Customers order and pay you directly by bank transfer. Send a rider a link to update the delivery with no sign-in. Online card payment inside the store and courier booking are not available yet.',
   },
   {
     title: 'AI assistant and expansion',

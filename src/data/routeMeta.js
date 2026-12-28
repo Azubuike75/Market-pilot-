@@ -25,6 +25,10 @@ export const routeMeta = [
     description:
       'MarketPilot is an early-stage business management platform, starting in Nigeria. See what we believe and where the product is headed.',
   },
+  { path: '/contact', title: 'Contact — MarketPilot', description: 'Contact MarketPilot by WhatsApp, phone or email.' },
+  { path: '/privacy', title: 'Privacy Policy — MarketPilot', description: 'What MarketPilot collects, why, and the choices you have.' },
+  { path: '/terms', title: 'Terms of Service — MarketPilot', description: 'The rules for using MarketPilot.' },
+  { path: '/refunds', title: 'Refund Policy — MarketPilot', description: 'When you can get your money back on a MarketPilot plan.' },
   {
     path: '/dashboard',
     title: 'Dashboard preview — MarketPilot',
@@ -51,6 +55,8 @@ export const routeMeta = [
   },
   { path: '/reset-password', title: 'Choose a new password — MarketPilot', description: 'Choose a new MarketPilot password.', noindex: true },
   { path: '/track', title: 'Track your delivery — MarketPilot', description: 'Check the progress of your delivery.', noindex: true },
+  { path: '/store', title: 'Online store — MarketPilot', description: 'Order from a MarketPilot seller.', noindex: true },
+  { path: '/rider', title: 'Delivery job — MarketPilot', description: 'Update a delivery.', noindex: true },
   { path: '/app', title: 'Overview — MarketPilot', description: 'Your MarketPilot overview.', noindex: true },
   { path: '/app/insights', title: 'Insights — MarketPilot', description: 'Your business insights.', noindex: true },
   { path: '/app/assistant', title: 'Assistant — MarketPilot', description: 'Ask about your business.', noindex: true },

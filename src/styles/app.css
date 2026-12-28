@@ -140,3 +140,35 @@ code { font-size: 0.9em; background: var(--soft); padding: 1px 6px; border-radiu
 .plans--billing .plan--current { outline: 2px solid var(--purple-600); }
 .plans--billing .plan__price strong { font-size: 1.5rem; color: var(--ink); }
 .plans--billing .plan__price span { color: var(--muted); font-size: 0.9rem; }
+
+/* Legal and contact pages */
+.legal { max-width: 720px; display: grid; gap: 26px; }
+.legal h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.legal p, .legal li { color: var(--muted); line-height: 1.65; }
+.legal p + p, .legal p + ul, .legal ul + p { margin-top: 10px; }
+.legal ul { padding-left: 20px; display: grid; gap: 6px; list-style: disc; }
+.legal__date { font-size: 0.88rem; color: var(--muted); margin-top: 10px; }
+.contact { display: grid; gap: 16px; max-width: 720px; }
+@media (min-width: 700px) { .contact { grid-template-columns: 1fr 1fr; } .contact .legal__date { grid-column: 1 / -1; } }
+.contact__card { padding: 22px; display: grid; gap: 12px; justify-items: start; }
+.contact__card a:not(.btn) { font-weight: 600; font-size: 1.1rem; }
+.start { display: grid; gap: 12px; }
+.start__list { display: grid; gap: 8px; list-style: none; padding: 0; }
+.start__item { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.start__item:last-child { border-bottom: 0; }
+.start__dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; color: #fff; }
+.start__item.is-done .start__dot { background: var(--purple-600); border-color: var(--purple-600); }
+.start__item.is-done span:nth-child(2) { color: var(--muted); text-decoration: line-through; }
+.start__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* Phase 4: online store and rider page */
+.store__list { display: grid; gap: 10px; }
+.store__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.store__item > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.store__qty { display: flex; align-items: center; gap: 4px; flex: none; }
+.store__qty button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; font-size: 1.3rem; line-height: 1; color: var(--ink); }
+.store__qty button:disabled { opacity: 0.35; }
+.store__qty span { min-width: 32px; text-align: center; font-weight: 700; }
+.store__bank { background: var(--surface-2, #f6f4ff); border-radius: 12px; padding: 12px 14px; }
+.rider__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rider__actions .btn { min-height: 52px; }

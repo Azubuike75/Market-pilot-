@@ -49,7 +49,7 @@ export default function Products() {
         action={!adding && <Button onClick={() => { setAdding(true); setEditingId(null); }}>Add product</Button>}
       />
       {message && <Notice tone="warning" role="alert">{message}</Notice>}
-      {adding && <ProductForm submitLabel="Add product" onSubmit={add} onCancel={() => setAdding(false)} />}
+      {adding && <ProductForm businessId={data?.business?.id} submitLabel="Add product" onSubmit={add} onCancel={() => setAdding(false)} />}
       <LoadState loading={loading} error={error}>
         {products.length === 0 && !adding ? (
           <section className="card panel empty">
@@ -62,10 +62,11 @@ export default function Products() {
             {products.map((p) =>
               editingId === p.id ? (
                 <li key={p.id}>
-                  <ProductForm initial={p} submitLabel="Save changes" onSubmit={save(p.id)} onCancel={() => setEditingId(null)} />
+                  <ProductForm businessId={data?.business?.id} initial={p} submitLabel="Save changes" onSubmit={save(p.id)} onCancel={() => setEditingId(null)} />
                 </li>
               ) : (
                 <li key={p.id} className="card rowcard">
+                  {p.image_url && <img src={p.image_url} alt="" className="rowcard__thumb" />}
                   <div className="rowcard__main">
                     <p className="rowcard__title">{p.name}</p>
                     <p className="rowcard__sub">

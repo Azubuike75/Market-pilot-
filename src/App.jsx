@@ -26,11 +26,14 @@ import Deliveries from './pages/app/Deliveries.jsx';
 import Track from './pages/Track.jsx';
 import Store from './pages/Store.jsx';
 import Rider from './pages/Rider.jsx';
+import Market from './pages/Market.jsx';
 import Privacy from './pages/Privacy.jsx';
 import Terms from './pages/Terms.jsx';
 import Refunds from './pages/Refunds.jsx';
 import Contact from './pages/Contact.jsx';
 import Billing from './pages/app/Billing.jsx';
+import Activity from './pages/app/Activity.jsx';
+import Branches from './pages/app/Branches.jsx';
 
 // layout: 'site' (default) = navbar + footer, 'bare' = page draws its own chrome,
 // 'app' = signed-in area; requires a session.
@@ -48,6 +51,7 @@ const routes = [
   { path: '/forgot-password', component: ForgotPassword },
   { path: '/reset-password', component: ResetPassword },
   { path: '/track', component: Track, layout: 'bare' },
+  { path: '/market', component: Market },
   { path: '/store', component: Store, layout: 'bare' },
   { path: '/rider', component: Rider, layout: 'bare' },
   { path: '/dashboard', component: Dashboard, layout: 'bare' },
@@ -58,6 +62,8 @@ const routes = [
   { path: '/app/deliveries', component: Deliveries, layout: 'app' },
   { path: '/app/products', component: Products, layout: 'app' },
   { path: '/app/payments', component: Payments, layout: 'app' },
+  { path: '/app/branches', component: Branches, layout: 'app' },
+  { path: '/app/activity', component: Activity, layout: 'app' },
   { path: '/app/billing', component: Billing, layout: 'app' },
   { path: '/app/settings', component: Settings, layout: 'app' },
 ];

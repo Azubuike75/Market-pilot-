@@ -4,12 +4,12 @@ import { supabase } from '../lib/supabase.js';
 
 const notConnected = { data: null, error: { code: 'not_connected', message: 'The backend is not connected.' } };
 
-const SETUP = 'The online store is not set up yet. In Supabase, open SQL Editor and run supabase/phase4_store_rider.sql once.';
+const SETUP = 'The online store is not set up yet. In Supabase, open SQL Editor and run supabase/phase4_store_rider.sql, then supabase/phase5_market.sql, once each.';
 
 const done = ({ data, error }) => {
   if (!error) return { data, error: null };
   const msg = error.message || '';
-  if (/get_store|place_store_order|rider_view|rider_update|reset_rider_link|store_slug|rider_token|schema cache|does not exist/i.test(msg)) {
+  if (/get_store|place_store_order|rider_view|rider_update|reset_rider_link|store_slug|rider_token|get_market|market_listed|store_banner_url|image_url|schema cache|does not exist/i.test(msg)) {
     return { data: null, error: { code: error.code || 'error', message: SETUP, setup: true } };
   }
   if (/businesses_store_slug_key|duplicate key/i.test(msg)) {
@@ -51,6 +51,8 @@ export const saveStoreSettings = async (businessId, v) =>
           .from('businesses')
           .update({
             store_slug: v.store_slug || null,
+            market_listed: Boolean(v.market_listed),
+            store_banner_url: v.store_banner_url || null,
             store_enabled: Boolean(v.store_enabled),
             store_note: v.store_note || null,
             bank_name: v.bank_name || null,
@@ -60,3 +62,19 @@ export const saveStoreSettings = async (businessId, v) =>
           .eq('id', businessId),
       )
     : notConnected;
+
+export const getMarket = async (q = '', category = '') =>
+  supabase ? done(await supabase.rpc('get_market', { p_q: q, p_category: category })) : notConnected;
+
+// Uploads an already-shrunk image to the seller's own folder and returns its public link.
+export async function uploadShopImage(businessId, blob) {
+  if (!supabase) return notConnected;
+  const path = `${businessId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from('shop-images').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+  if (error) {
+    const missing = /bucket not found|not found|row-level security|policy/i.test(error.message || '');
+    return { data: null, error: { message: missing ? 'Photo storage is not set up yet. In Supabase, run supabase/phase5_market.sql once.' : error.message } };
+  }
+  const { data } = supabase.storage.from('shop-images').getPublicUrl(path);
+  return { data: data.publicUrl, error: null };
+}

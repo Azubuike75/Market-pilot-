@@ -13,11 +13,11 @@ export default function Pricing() {
         <div className="container">
           <h1 className="page-title">Introductory proposed pricing</h1>
           <p className="lead">
-            Four packages, priced in naira. Start free and move up when your business needs more.
+            Five packages, priced in naira. Start free and move up when your business needs more.
           </p>
-          <Notice title="These packages are proposals">
-            Subscriptions are being tested with Paystack in test mode, so no real money is charged yet. Each payment
-            buys 30 days and does not renew by itself. Prices and included features may change before launch.
+          <Notice title="How payment works">
+            Subscriptions are paid securely through Paystack. Each payment buys 30 days and does not renew by itself.
+            Prices and included features may change.
           </Notice>
         </div>
       </section>

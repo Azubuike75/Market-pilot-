@@ -5,6 +5,8 @@ import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import { useRouter } from '../../lib/router.jsx';
+import { useAuth } from '../../lib/auth.jsx';
+import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 import { plans } from '../../data/content.js';
 import { formatDate, formatNaira } from '../../lib/format.js';
 import { PAID_PLANS, PLAN_NAMES, buttonLabel, describeBilling } from '../../lib/billing.js';
@@ -27,7 +29,7 @@ function Meter({ label, u }) {
   );
 }
 
-export default function Billing() {
+function BillingInner() {
   const { query, navigate } = useRouter();
   const [state, setState] = useState({ loading: true, error: null, billing: null });
   const [mode, setMode] = useState(null);
@@ -133,9 +135,23 @@ export default function Billing() {
         </div>
         <p className="delivery__note">
           Each payment gives 30 days and does not renew automatically. Paying for a different plan starts 30 days from today; days left
-          on the old plan are not carried over. Team logins are not available yet, so every plan currently has one login. Payments are handled by Paystack.
+          on the old plan are not carried over. Each plan has a number of logins for your team (Settings > Team): Free 1, Starter 2, Business 5, Professional 15, Enterprise unlimited. Branches: Professional 3, Enterprise unlimited. Payments are handled by Paystack.
         </p>
       </LoadState>
     </>
   );
+}
+
+export default function Billing() {
+  const { user } = useAuth();
+  const { data } = useWorkspaceContext();
+  if (data?.business && user && data.business.owner_id !== user.id) {
+    return (
+      <>
+        <PageTitle title="Billing" />
+        <Notice>Only the owner of the business manages billing.</Notice>
+      </>
+    );
+  }
+  return <BillingInner />;
 }

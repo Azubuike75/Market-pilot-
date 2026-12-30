@@ -124,7 +124,7 @@ export default function Home() {
           <SectionHeader
             id="pricing-title"
             title="Simple pricing, in naira"
-            lead="These are introductory proposed packages. Nothing can be purchased yet, and prices may change before launch."
+            lead="Start free and upgrade when you need more. Each payment buys 30 days, and prices may change."
             action={<Button to="/pricing" variant="secondary">Compare packages</Button>}
           />
           <PricingCards />

@@ -148,3 +148,11 @@ test('falls back to the next key when the first is refused', async () => {
   assert.equal(status, 502);
   assert.match(out.error, /401 Invalid API key/);
 });
+
+test('enterprise plan is priced on the server at 25,000', async () => {
+  reset();
+  const [status] = await call({ action: 'checkout', plan: 'enterprise' });
+  assert.equal(status, 200);
+  assert.equal(rows[0].amount_kobo, 2500000);
+  assert.equal(rows[0].plan, 'enterprise');
+});

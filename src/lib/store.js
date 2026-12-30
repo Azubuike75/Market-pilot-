@@ -58,3 +58,19 @@ export const RIDER_ACTIONS = [
   { id: 'delivered', label: 'Delivered' },
   { id: 'failed', label: 'Could not deliver' },
 ];
+
+export const CATEGORIES = ['Food', 'Fashion', 'Beauty', 'Electronics', 'Home', 'Building', 'Health', 'Farm', 'Books', 'Other'];
+
+// Search by name and filter by category. Pure, used by the shop and the Market.
+export function filterProducts(products, { q = '', category = '' } = {}) {
+  const needle = String(q).trim().toLowerCase();
+  return products.filter((p) => (!category || p.category === category) && (!needle || String(p.name).toLowerCase().includes(needle)));
+}
+
+// Hot ranking: most units sold in the last 30 days, only products that actually sold.
+export const hotProducts = (products, n = 6) =>
+  products.filter((p) => Number(p.sold) > 0).sort((a, b) => Number(b.sold) - Number(a.sold)).slice(0, n);
+
+export const categoriesIn = (products) => CATEGORIES.filter((c) => products.some((p) => p.category === c));
+
+export const initialOf = (name) => (String(name || '?').trim()[0] || '?').toUpperCase();

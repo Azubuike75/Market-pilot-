@@ -1,9 +1,9 @@
 // Plan rules shown in the app. The database enforces the same limits (supabase/phase3_billing.sql)
 // and the Edge Function decides prices, so changing a number means changing it in all three places.
 
-export const PLAN_ORDER = ['free', 'starter', 'business', 'professional'];
-export const PAID_PLANS = ['starter', 'business', 'professional'];
-export const PLAN_NAMES = { free: 'Free', starter: 'Starter', business: 'Business', professional: 'Professional' };
+export const PLAN_ORDER = ['free', 'starter', 'business', 'professional', 'enterprise'];
+export const PAID_PLANS = ['starter', 'business', 'professional', 'enterprise'];
+export const PLAN_NAMES = { free: 'Free', starter: 'Starter', business: 'Business', professional: 'Professional', enterprise: 'Enterprise' };
 
 export const usage = (used, limit) => ({
   used,

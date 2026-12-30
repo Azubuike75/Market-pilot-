@@ -7,7 +7,13 @@ import Notice from '../../components/ui/Notice.jsx';
 import { useAuth } from '../../lib/auth.jsx';
 import { BASE, useRouter } from '../../lib/router.jsx';
 import { bankReady, slugProblem, slugify, storeUrl } from '../../lib/store.js';
-import { saveStoreSettings } from '../../services/store.js';
+import TeamSection from '../../components/app/TeamSection.jsx';
+import BranchesSection from '../../components/app/BranchesSection.jsx';
+import ExportSection from '../../components/app/ExportSection.jsx';
+import { useAsync } from '../../hooks/useAsync.js';
+import { getBilling } from '../../services/billing.js';
+import { saveStoreSettings, uploadShopImage } from '../../services/store.js';
+import { compressImage } from '../../lib/image.js';
 import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 import { updateBusinessProfile } from '../../services/data.js';
 import { signOut } from '../../services/auth.js';
@@ -16,13 +22,15 @@ export default function Settings() {
   const { user } = useAuth();
   const { navigate } = useRouter();
   const { data, loading, error, reload } = useWorkspaceContext();
+  const billing = useAsync(() => getBilling(), 'settings-billing');
+  const isOwner = !data?.business || !user || data.business.owner_id === user.id;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [fieldError, setFieldError] = useState('');
   const [status, setStatus] = useState({ tone: '', text: '' });
   const [busy, setBusy] = useState(false);
-  const [st, setSt] = useState({ store_slug: '', store_enabled: false, store_note: '', bank_name: '', bank_account_name: '', bank_account_no: '' });
+  const [st, setSt] = useState({ market_listed: false, store_banner_url: '', store_slug: '', store_enabled: false, store_note: '', bank_name: '', bank_account_name: '', bank_account_no: '' });
   const [stErr, setStErr] = useState('');
   const [stStatus, setStStatus] = useState({ tone: '', text: '' });
   const [stBusy, setStBusy] = useState(false);
@@ -35,6 +43,7 @@ export default function Settings() {
       setAddress(data.business.address || '');
       const b = data.business;
       setSt({
+        market_listed: Boolean(b.market_listed), store_banner_url: b.store_banner_url || '',
         store_slug: b.store_slug || '', store_enabled: Boolean(b.store_enabled), store_note: b.store_note || '',
         bank_name: b.bank_name || '', bank_account_name: b.bank_account_name || '', bank_account_no: b.bank_account_no || '',
       });
@@ -83,6 +92,22 @@ export default function Settings() {
     }
   };
 
+  const pickBanner = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setStBusy(true);
+    try {
+      const blob = await compressImage(file, 1400, 0.8);
+      const { data: url, error: err } = await uploadShopImage(data.business.id, blob);
+      if (err) setStStatus({ tone: 'warning', text: err.message });
+      else { setSt((v) => ({ ...v, store_banner_url: url })); setStStatus({ tone: 'info', text: 'Banner added. Tap Save store to keep it.' }); }
+    } catch (err2) {
+      setStStatus({ tone: 'warning', text: err2.message });
+    }
+    setStBusy(false);
+  };
+
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -97,20 +122,29 @@ export default function Settings() {
     <>
       <PageTitle title="Settings" />
       <LoadState loading={loading} error={error}>
-        <form className="card panel form" onSubmit={save} noValidate>
+        {isOwner && <form className="card panel form" onSubmit={save} noValidate>
           <h2 className="panel__title">Business</h2>
           <Field id="bname" label="Business name" value={name} onChange={(e) => setName(e.target.value)} error={fieldError} />
           <Field id="bphone" label="Business phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint="Printed on waybills." optional />
           <Field id="baddr" label="Business address" value={address} onChange={(e) => setAddress(e.target.value)} hint="Printed on waybills as the sender." optional />
           {status.text && <Notice tone={status.tone}>{status.text}</Notice>}
           <div><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button></div>
-        </form>
-        <form className="card panel form" onSubmit={saveStore} noValidate>
+        </form>}
+        {isOwner && <form className="card panel form" onSubmit={saveStore} noValidate>
           <h2 className="panel__title">Online store</h2>
           <p className="panel__text">Give customers a link. They pick products and send an order, and it lands in your Orders. They pay <strong>you</strong> directly by bank transfer. MarketPilot never holds your money.</p>
           <label className="check"><input type="checkbox" checked={st.store_enabled} onChange={(e) => setSt((v) => ({ ...v, store_enabled: e.target.checked }))} /> Store is open</label>
           <Field id="slug" label="Store link name" value={st.store_slug} onChange={(e) => setSt((v) => ({ ...v, store_slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))} error={stErr} hint={link || 'Letters, numbers and dashes, for example mama-ngozi'} />
           {!st.store_slug && name && <div><button type="button" className="linkbtn" onClick={() => setSt((v) => ({ ...v, store_slug: slugify(name) }))}>Use “{slugify(name)}”</button></div>}
+          <div className="photo">
+            {st.store_banner_url ? <img src={st.store_banner_url} alt="" className="photo__img photo__img--wide" /> : <span className="photo__img photo__img--wide photo__img--empty" aria-hidden="true">🖼️</span>}
+            <div>
+              <label className="btn btn--secondary btn--sm photo__pick">{st.store_banner_url ? 'Change banner' : 'Add shop banner'}<input type="file" accept="image/*" onChange={pickBanner} hidden /></label>
+              {st.store_banner_url && <button type="button" className="linkbtn" onClick={() => setSt((v) => ({ ...v, store_banner_url: '' }))}>Remove</button>}
+              <p className="rowcard__sub">The big picture at the top of your shop.</p>
+            </div>
+          </div>
+          <label className="check"><input type="checkbox" checked={st.market_listed} onChange={(e) => setSt((v) => ({ ...v, market_listed: e.target.checked }))} /> List my shop in the Market (anyone can find it at /market)</label>
           <Field id="snote" label="Message on your store" value={st.store_note} onChange={setS('store_note')} hint="For example: delivery within Asaba, 1 to 2 days." optional />
           <Field id="sbank" label="Bank name" value={st.bank_name} onChange={setS('bank_name')} />
           <Field id="sbname" label="Account name" value={st.bank_account_name} onChange={setS('bank_account_name')} />
@@ -121,7 +155,11 @@ export default function Settings() {
             {link && data?.business?.store_enabled && <Button variant="secondary" onClick={copyLink}>{copied ? 'Copied' : 'Copy store link'}</Button>}
             {link && data?.business?.store_enabled && <a className="linkbtn" href={link} target="_blank" rel="noreferrer">Open store</a>}
           </div>
-        </form>
+        </form>}
+        {isOwner && <BranchesSection branches={data?.branches || []} onChanged={reload} />}
+        {isOwner && <TeamSection branches={data?.branches || []} onChanged={reload} />}
+        {isOwner && data && <ExportSection data={data} plan={billing.data?.plan} />}
+        {!isOwner && data?.business && <Notice>You are part of the team at <strong>{data.business.name}</strong>. Only the owner can change business settings, billing and the team.</Notice>}
         <section className="card panel">
           <h2 className="panel__title">Account</h2>
           <p className="panel__text">Signed in as <strong>{user?.email}</strong></p>

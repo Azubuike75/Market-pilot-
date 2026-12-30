@@ -5,8 +5,10 @@ import Button from '../ui/Button.jsx';
 import Notice from '../ui/Notice.jsx';
 import { formatNaira } from '../../lib/format.js';
 import { createOrder } from '../../services/data.js';
+import { setOrderBranch } from '../../services/branches.js';
 
-export default function OrderForm({ products, onDone, onCancel }) {
+export default function OrderForm({ products, branches = [], restricted = false, onDone, onCancel }) {
+  const [branch, setBranch] = useState('');
   const available = products.filter((p) => p.stock > 0);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -41,11 +43,15 @@ export default function OrderForm({ products, onDone, onCancel }) {
 
     setBusy(true);
     setMessage('');
-    const { error } = await createOrder({
+    const { data: newId, error } = await createOrder({
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       items: lines.map((l) => ({ productId: l.productId, qty: Number(l.qty) })),
     });
+    if (!error && branch && newId) {
+      const res = await setOrderBranch(newId, branch);
+      if (res.error) setMessage(`Order saved, but the branch could not be set: ${res.error.message}`);
+    }
     setBusy(false);
     if (error) setMessage(error.message);
     else onDone();
@@ -66,6 +72,12 @@ export default function OrderForm({ products, onDone, onCancel }) {
         <Field id="ocustomer" label="Customer name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} error={errors.customer} autoComplete="off" />
         <Field id="ophone" label="Phone" optional type="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} autoComplete="off" />
       </div>
+      {branches.length > 0 && !restricted && (
+        <Select id="obranch" label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)}>
+          <option value="">No branch</option>
+          {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+        </Select>
+      )}
       <div className="lines">
         {lines.map((line, i) => (
           <div className="line" key={i}>

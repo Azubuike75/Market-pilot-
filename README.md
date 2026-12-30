@@ -82,6 +82,14 @@ src/
 
 See `PHASE2_5.md`. Run `supabase/phase2_5_delivery.sql` once in the Supabase SQL Editor.
 
+## Phase 7: Enterprise plan, branches, data export
+
+See `PHASE7.md`. Run `supabase/phase7_enterprise_branches.sql` in 4 pieces, and redeploy `paystack-billing`.
+
+## Phase 6: seller alerts, team logins, activity, webhook
+
+See `PHASE6.md`. Run `supabase/phase6_team_audit.sql` in 4 pieces.
+
 ## Phase 4: online store and rider link
 
 See `PHASE4.md`. Run `supabase/phase4_store_rider.sql` in 4 pieces.
@@ -89,4 +97,3 @@ See `PHASE4.md`. Run `supabase/phase4_store_rider.sql` in 4 pieces.
 ## Phase 3: Paystack subscriptions
 
 See `PHASE3.md`. Run `supabase/phase3_billing.sql`, deploy the `paystack-billing` function and set its two secrets.
-

@@ -9,13 +9,14 @@ import { statusLabel as deliveryLabel, statusTone as deliveryTone } from '../../
 import { useAsync } from '../../hooks/useAsync.js';
 import { orderPayment } from '../../lib/analytics.js';
 import { formatNaira, formatWhen, methodLabel, METHODS, orderRef, formatDate } from '../../lib/format.js';
+import { setOrderBranch } from '../../services/branches.js';
 import { deletePayment, listOrderItems, recordPayment, setOrderStatus } from '../../services/data.js';
 
 const statusTone = { new: 'purple', packed: 'amber', delivered: 'green', cancelled: 'neutral' };
 const statusLabel = { new: 'New', packed: 'Packed', delivered: 'Delivered', cancelled: 'Cancelled' };
 const payTone = { Paid: 'green', 'Part-paid': 'amber', Unpaid: 'red', Cancelled: 'neutral' };
 
-export default function OrderCard({ order, payments, delivery = null, business = null, deliveryError = null, onChanged, defaultOpen = false }) {
+export default function OrderCard({ order, payments, branches = [], canAssign = false, delivery = null, business = null, deliveryError = null, onChanged, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   const [message, setMessage] = useState('');
   const [amount, setAmount] = useState('');
@@ -70,6 +71,7 @@ export default function OrderCard({ order, payments, delivery = null, business =
           <strong>{formatNaira(order.total)}</strong>
           <span className="order__badges">
             {order.source === 'store' && <Badge tone="purple">Online store</Badge>}
+            {order.branch_id && branches.find((b) => b.id === order.branch_id) && <Badge tone="neutral">{branches.find((b) => b.id === order.branch_id).name}</Badge>}
             <Badge tone={statusTone[order.status]}>{statusLabel[order.status]}</Badge>
             <Badge tone={payTone[info.status]}>{info.status}</Badge>
             {delivery && delivery.status !== 'draft' && <Badge tone={deliveryTone(delivery.status)}>{deliveryLabel(delivery.status)}</Badge>}
@@ -80,6 +82,13 @@ export default function OrderCard({ order, payments, delivery = null, business =
       {open && (
         <div className="order__body">
           {message && <Notice tone="warning" role="alert">{message}</Notice>}
+
+          {branches.length > 0 && canAssign && (
+            <Select id={`branch-${order.id}`} label="Branch" value={order.branch_id || ''} onChange={(e) => run(setOrderBranch(order.id, e.target.value))}>
+              <option value="">No branch</option>
+              {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </Select>
+          )}
 
           <section aria-label="Items">
             <h3 className="order__h">Items</h3>

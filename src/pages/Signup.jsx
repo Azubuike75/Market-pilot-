@@ -78,8 +78,8 @@ export default function Signup() {
     <AuthLayout title="Create your account" subtitle="Start free. No payment details are asked for.">
       {plan && (
         <Notice title={`Interested in ${plan.name}?`}>
-          {plan.name} is a proposed package at {formatNaira(plan.price)}/month. You start on Free and can upgrade
-          from Billing after signing up. Payments are in test mode for now.
+          {plan.name} costs {formatNaira(plan.price)}/month. You start on Free and can upgrade
+          from Billing after signing up.
         </Notice>
       )}
       {body}

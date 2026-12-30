@@ -8,8 +8,10 @@ import Field from '../components/ui/Field.jsx';
 import Select from '../components/ui/Select.jsx';
 import { NIGERIA_STATES } from '../lib/delivery.js';
 import { formatNaira } from '../lib/format.js';
-import { bankReady, cartCount, cartLines, cartTotal, maxQty, setQty, validateCheckout } from '../lib/store.js';
+import Thumb from '../components/ui/Thumb.jsx';
+import { bankReady, cartCount, cartLines, cartTotal, categoriesIn, filterProducts, hotProducts, maxQty, setQty, validateCheckout } from '../lib/store.js';
 import { getStore, placeStoreOrder } from '../services/store.js';
+import { notifySeller } from '../services/team.js';
 import { isSupabaseConfigured } from '../lib/supabase.js';
 
 export default function Store() {
@@ -22,6 +24,8 @@ export default function Store() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [placed, setPlaced] = useState(null);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('');
 
   useEffect(() => {
     let live = true;
@@ -38,6 +42,10 @@ export default function Store() {
 
   const { loading, store, error } = state;
   const products = store?.products || [];
+  const cats = useMemo(() => categoriesIn(products), [products]);
+  const hot = useMemo(() => hotProducts(products), [products]);
+  const shown = useMemo(() => filterProducts(products, { q, category: cat }), [products, q, cat]);
+  const filtering = Boolean(q.trim() || cat);
   const lines = useMemo(() => cartLines(cart, products), [cart, products]);
   const total = cartTotal(cart, products);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -54,12 +62,13 @@ export default function Store() {
     if (err) setProblem(err.message);
     else {
       setPlaced(data);
+      notifySeller(slug, data.order_ref);
       setCart({});
     }
   };
 
   return (
-    <div className="track store" id="main" tabIndex={-1}>
+    <div className="track store store--wide" id="main" tabIndex={-1}>
       <Link to="/" className="logo" aria-label="MarketPilot home">
         <LogoMark size={28} />
         <span className="logo__word"><span>Market</span><span className="logo__pilot">Pilot</span></span>
@@ -96,34 +105,73 @@ export default function Store() {
 
       {store && !placed && (
         <>
-          <div>
-            <h1 className="page-title" style={{ fontSize: '1.6rem' }}>{store.name}</h1>
-            {store.note && <p className="rowcard__sub">{store.note}</p>}
-          </div>
+          <header className="shophead" style={store.banner ? { backgroundImage: `linear-gradient(180deg, rgba(20,16,60,.15), rgba(20,16,60,.75)), url(${store.banner})` } : undefined}>
+            <h1>{store.name}</h1>
+            {store.note && <p>{store.note}</p>}
+          </header>
 
           {products.length === 0 && <Notice>Nothing is in stock right now. Please check back later.</Notice>}
 
-          <ul className="store__list">
-            {products.map((p) => {
-              const q = cart[p.id] || 0;
-              return (
-                <li key={p.id} className="card store__item">
-                  <div>
-                    <strong>{p.name}</strong>
-                    <span className="rowcard__sub">{formatNaira(p.price)}{p.left <= 5 ? ` · only ${p.left} left` : ''}</span>
-                  </div>
-                  <div className="store__qty" role="group" aria-label={`Quantity of ${p.name}`}>
-                    <button type="button" aria-label={`Remove one ${p.name}`} disabled={q === 0} onClick={() => setCart((c) => setQty(c, p, q - 1))}>−</button>
-                    <span aria-live="polite">{q}</span>
-                    <button type="button" aria-label={`Add one ${p.name}`} disabled={q >= maxQty(p)} onClick={() => setCart((c) => setQty(c, p, q + 1))}>+</button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          {products.length > 0 && (
+            <>
+              <input type="search" className="input" placeholder="Search this shop" aria-label="Search this shop" value={q} onChange={(e) => setQ(e.target.value)} />
+              {cats.length > 0 && (
+                <div className="chips" role="group" aria-label="Categories">
+                  <button type="button" className={`chip ${cat === '' ? 'is-on' : ''}`} onClick={() => setCat('')}>All</button>
+                  {cats.map((c) => <button key={c} type="button" className={`chip ${cat === c ? 'is-on' : ''}`} onClick={() => setCat(cat === c ? '' : c)}>{c}</button>)}
+                </div>
+              )}
+            </>
+          )}
+
+          {!filtering && hot.length > 0 && (
+            <section aria-label="Hot this week">
+              <h2 className="shopsec">Hot this week</h2>
+              <ol className="hotgrid">
+                {hot.map((p, i) => (
+                  <li key={p.id} className="hot">
+                    <span className="hot__rank">{i + 1}</span>
+                    <Thumb src={p.image} name={p.name} className="hot__img" />
+                    <span className="hot__txt"><strong>{p.name}</strong><span>{formatNaira(p.price)}</span></span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {products.length > 0 && (
+            <section aria-label="Products">
+              <h2 className="shopsec">{filtering ? `Results (${shown.length})` : 'All products'}</h2>
+              {shown.length === 0 && <Notice>Nothing matches. Try another word or category.</Notice>}
+              <ul className="pgrid">
+                {shown.map((p) => {
+                  const qty = cart[p.id] || 0;
+                  return (
+                    <li key={p.id} className="card pcard">
+                      <Thumb src={p.image} name={p.name} className="pcard__img" />
+                      <div className="pcard__body">
+                        <strong>{p.name}</strong>
+                        {p.description && <span className="rowcard__sub">{p.description}</span>}
+                        <span className="pcard__price">{formatNaira(p.price)}{p.left <= 5 ? <em> · {p.left} left</em> : null}</span>
+                      </div>
+                      {qty === 0 ? (
+                        <button type="button" className="pcard__add" aria-label={`Add one ${p.name}`} onClick={() => setCart((c) => setQty(c, p, 1))}>Add</button>
+                      ) : (
+                        <div className="store__qty" role="group" aria-label={`Quantity of ${p.name}`}>
+                          <button type="button" aria-label={`Remove one ${p.name}`} onClick={() => setCart((c) => setQty(c, p, qty - 1))}>−</button>
+                          <span aria-live="polite">{qty}</span>
+                          <button type="button" aria-label={`Add one ${p.name}`} disabled={qty >= maxQty(p)} onClick={() => setCart((c) => setQty(c, p, qty + 1))}>+</button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           {lines.length > 0 && (
-            <form className="card track__card formgrid" onSubmit={submit} noValidate>
+            <form id="checkout" className="card track__card formgrid" onSubmit={submit} noValidate>
               <h2 style={{ fontSize: '1.1rem' }}>Your order ({cartCount(cart)})</h2>
               <ul className="kv">
                 {lines.map((l) => <li key={l.product.id}><span>{l.qty} × {l.product.name}</span><strong>{formatNaira(l.line)}</strong></li>)}
@@ -144,6 +192,9 @@ export default function Store() {
             </form>
           )}
         </>
+      )}
+      {store && !placed && lines.length > 0 && (
+        <a className="cartbar" href="#checkout">View order ({cartCount(cart)}) · {formatNaira(total)}</a>
       )}
       <p className="rowcard__sub">Orders are fulfilled by the seller. MarketPilot is a record-keeping tool and does not handle your money.</p>
     </div>

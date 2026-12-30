@@ -1,6 +1,7 @@
 // All reads and writes for the signed-in business. Row Level Security in the database
 // guarantees an account can only ever touch its own rows.
 import { supabase } from '../lib/supabase.js';
+import { acceptInvites } from './team.js';
 
 const notConnected = { data: null, error: { code: 'not_connected', message: 'The backend is not connected.' } };
 
@@ -10,7 +11,9 @@ const done = ({ data, error }) =>
 // Loads the most recent 1,000 orders and payments (the API's default page size).
 export async function loadWorkspace() {
   if (!supabase) return notConnected;
-  const [business, products, orders, payments, expenses, deliveries] = await Promise.all([
+  const { data: sess } = await supabase.auth.getSession();
+  await acceptInvites(sess?.session?.user?.id);
+  const [business, products, orders, payments, expenses, deliveries, branches, myBranch] = await Promise.all([
     supabase.from('businesses').select('*'),
     supabase.from('products').select('*').order('name', { ascending: true }),
     supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(1000),
@@ -18,6 +21,9 @@ export async function loadWorkspace() {
     supabase.from('expenses').select('*').order('spent_on', { ascending: false }).limit(1000),
     // Delivery is optional: if its database script has not been run yet, everything else still loads.
     supabase.from('deliveries').select('*').order('created_at', { ascending: false }).limit(1000),
+    // Branches are optional too (supabase/phase7_enterprise_branches.sql).
+    supabase.from('branches').select('*').order('name', { ascending: true }),
+    supabase.rpc('my_branch_id'),
   ]);
   const failed = [business, products, orders, payments, expenses].find((r) => r.error);
   if (failed) return done(failed);
@@ -30,6 +36,8 @@ export async function loadWorkspace() {
       expenses: expenses.data,
       deliveries: deliveries.error ? [] : deliveries.data,
       deliveryError: deliveries.error ? deliveries.error.message : null,
+      branches: branches.error ? [] : branches.data,
+      myBranch: myBranch.error ? null : myBranch.data || null,
     },
     error: null,
   };

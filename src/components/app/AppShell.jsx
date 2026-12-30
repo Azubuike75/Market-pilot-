@@ -3,24 +3,33 @@ import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import { NavLink, useRouter } from '../../lib/router.jsx';
 import { signOut } from '../../services/auth.js';
+import { useAuth } from '../../lib/auth.jsx';
 import { WorkspaceProvider, useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 
 const nav = [
   { to: '/app', label: 'Overview', icon: 'grid' },
-  { to: '/app/insights', label: 'Insights', icon: 'analytics' },
-  { to: '/app/assistant', label: 'Assistant', icon: 'sparkles' },
+  { to: '/app/insights', label: 'Insights', icon: 'analytics', hideRestricted: true },
+  { to: '/app/assistant', label: 'Assistant', icon: 'sparkles', hideRestricted: true },
   { to: '/app/orders', label: 'Orders', icon: 'orders' },
   { to: '/app/deliveries', label: 'Deliveries', icon: 'truck' },
+  { to: '/app/branches', label: 'Branches', icon: 'store', needsBranches: true },
   { to: '/app/products', label: 'Products', icon: 'inventory' },
   { to: '/app/payments', label: 'Payments', icon: 'payments' },
-  { to: '/app/billing', label: 'Billing', icon: 'naira' },
+  { to: '/app/activity', label: 'Activity', icon: 'list' },
+  { to: '/app/billing', label: 'Billing', icon: 'naira', ownerOnly: true },
   { to: '/app/settings', label: 'Settings', icon: 'users' },
 ];
 
 function NavItems({ className }) {
+  const { user } = useAuth();
+  const { data } = useWorkspaceContext();
+  // Staff (people the owner invited) do not see Billing. The database blocks it too.
+  const staff = Boolean(data?.business && user && data.business.owner_id !== user.id);
+  const restricted = Boolean(data?.myBranch);
+  const hasBranches = (data?.branches || []).length > 0;
   return (
     <nav className={className} aria-label="App sections">
-      {nav.map((item) => (
+      {nav.filter((item) => !(item.ownerOnly && staff) && !(item.hideRestricted && restricted) && !(item.needsBranches && (!hasBranches || restricted))).map((item) => (
         <NavLink key={item.to} to={item.to} className="dnav__btn">
           <Icon name={item.icon} size={18} />
           {item.label}

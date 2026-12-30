@@ -5,7 +5,7 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SECRET_KEYS (or the older SUPABASE_SERVICE_ROLE_KEY) are provided by Supabase automatically.
 // Prices are decided here, never by the browser. Keep them equal to src/data/content.js.
 
-const PRICES = { starter: 3000, business: 7500, professional: 15000 };
+const PRICES = { starter: 3000, business: 7500, professional: 15000, enterprise: 25000 };
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -69,7 +69,7 @@ export async function handle(req, env) {
 
   if (body.action === 'checkout') {
     const price = PRICES[body.plan];
-    if (!price) return reply({ error: 'Choose Starter, Business or Professional.' }, 400);
+    if (!price) return reply({ error: 'Choose a plan.' }, 400);
     const since = new Date(Date.now() - 86400000).toISOString();
     const open = await (await db(`billing_payments?business_id=eq.${businessId}&status=eq.pending&created_at=gte.${since}&select=id`)).json();
     if (Array.isArray(open) && open.length >= 10) return reply({ error: 'Too many unfinished payments. Try again tomorrow.' }, 429);

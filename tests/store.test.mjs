@@ -55,3 +55,22 @@ test('bankReady needs all three', () => {
   assert.equal(bankReady({ bank_name: 'GTB', bank_account_name: '', bank_account_no: '1' }), false);
   assert.equal(bankReady(null), false);
 });
+
+import { categoriesIn, filterProducts, hotProducts, initialOf } from '../src/lib/store.js';
+test('shop search, categories and hot ranking', () => {
+  const ps = [
+    { id: '1', name: 'Ankara Bag', category: 'Fashion', sold: 3 },
+    { id: '2', name: 'Rice 50kg', category: 'Food', sold: 9 },
+    { id: '3', name: 'Shoes', category: 'Fashion', sold: 0 },
+    { id: '4', name: 'Soap', category: null, sold: 5 },
+  ];
+  assert.equal(filterProducts(ps, { q: 'bag' }).length, 1);
+  assert.equal(filterProducts(ps, { category: 'Fashion' }).length, 2);
+  assert.equal(filterProducts(ps, { q: ' RICE ', category: 'Food' }).length, 1);
+  assert.equal(filterProducts(ps, {}).length, 4);
+  assert.deepEqual(hotProducts(ps).map((p) => p.id), ['2', '4', '1']);
+  assert.equal(hotProducts(ps, 1).length, 1);
+  assert.deepEqual(categoriesIn(ps), ['Food', 'Fashion']);
+  assert.equal(initialOf('  rice'), 'R');
+  assert.equal(initialOf(''), '?');
+});

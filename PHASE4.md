@@ -19,3 +19,10 @@
 1. Supabase > SQL Editor: run the 4 pieces of `supabase/phase4_store_rider.sql`, each in a new empty tab.
 2. Upload the zip to GitHub, run Unzip, make a small commit so Cloudflare builds.
 3. Settings > Online store: fill in and save, then open the store link.
+
+# Phase 5: shop look, photos and the Market
+Run `supabase/phase5_market.sql` (3 pieces) after phase 4.
+- Products get a photo, category and short description (Products > Add/Edit). Photos are shrunk on the phone to about 100 KB and stored in the public `shop-images` bucket, in a folder only the owner can write to.
+- The shop page has a banner, search, category chips, "Hot this week" (units sold in the last 30 days) and a product grid with a cart bar.
+- `/market` lists shops that tick "List my shop in the Market" (Settings > Online store): Hot ranking, Shops, Popular products, category filter, search. Customers still check out inside each seller's own shop and pay that seller directly.
+- Sellers are not vetted. The page says so and links to Contact for reports. Review reports and unlist bad shops in Supabase (set `market_listed` to false).

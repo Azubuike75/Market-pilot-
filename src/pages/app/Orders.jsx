@@ -52,6 +52,8 @@ export default function Orders() {
       {adding && (
         <OrderForm
           products={data?.products ?? []}
+          branches={data?.branches ?? []}
+          restricted={Boolean(data?.myBranch)}
           onCancel={() => setAdding(false)}
           onDone={async () => {
             setAdding(false);
@@ -82,7 +84,7 @@ export default function Orders() {
             ) : (
               <ul className="rows">
                 {shown.map((o) => (
-                  <OrderCard key={o.id} order={o} payments={payments} delivery={deliveryByOrder[o.id] ?? null} business={data?.business} deliveryError={data?.deliveryError} onChanged={reload} defaultOpen={hash === `#order-${o.id}`} />
+                  <OrderCard key={o.id} order={o} payments={payments} branches={data?.branches ?? []} canAssign={!data?.myBranch} delivery={deliveryByOrder[o.id] ?? null} business={data?.business} deliveryError={data?.deliveryError} onChanged={reload} defaultOpen={hash === `#order-${o.id}`} />
                 ))}
               </ul>
             )}

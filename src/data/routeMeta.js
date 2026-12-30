@@ -17,7 +17,7 @@ export const routeMeta = [
     path: '/pricing',
     title: 'Pricing — MarketPilot',
     description:
-      'Introductory proposed pricing: Free, Starter ₦3,000/month, Business ₦7,500/month and Professional ₦15,000/month. Subscriptions are in test mode.',
+      'Introductory proposed pricing: Free, Starter ₦3,000/month, Business ₦7,500/month and Professional ₦15,000/month. Each payment buys 30 days.',
   },
   {
     path: '/about',
@@ -55,8 +55,11 @@ export const routeMeta = [
   },
   { path: '/reset-password', title: 'Choose a new password — MarketPilot', description: 'Choose a new MarketPilot password.', noindex: true },
   { path: '/track', title: 'Track your delivery — MarketPilot', description: 'Check the progress of your delivery.', noindex: true },
+  { path: '/market', title: 'Market — MarketPilot', description: 'Browse products from Nigerian sellers on MarketPilot and pay the seller directly.' },
   { path: '/store', title: 'Online store — MarketPilot', description: 'Order from a MarketPilot seller.', noindex: true },
   { path: '/rider', title: 'Delivery job — MarketPilot', description: 'Update a delivery.', noindex: true },
+  { path: '/app/branches', title: 'Branches — MarketPilot', description: 'Sales by branch.', noindex: true },
+  { path: '/app/activity', title: 'Activity — MarketPilot', description: 'What changed in your business.', noindex: true },
   { path: '/app', title: 'Overview — MarketPilot', description: 'Your MarketPilot overview.', noindex: true },
   { path: '/app/insights', title: 'Insights — MarketPilot', description: 'Your business insights.', noindex: true },
   { path: '/app/assistant', title: 'Assistant — MarketPilot', description: 'Ask about your business.', noindex: true },

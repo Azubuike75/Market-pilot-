@@ -5,7 +5,7 @@
 
 create table if not exists public.subscriptions (
   business_id uuid primary key references public.businesses (id) on delete cascade,
-  plan text not null default 'free' check (plan in ('free', 'starter', 'business', 'professional')),
+  plan text not null default 'free' check (plan in ('free', 'starter', 'business', 'professional', 'enterprise')),
   current_period_end timestamptz,
   updated_at timestamptz not null default now()
 );
@@ -14,7 +14,7 @@ create table if not exists public.billing_payments (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses (id) on delete cascade,
   reference text not null unique,
-  plan text not null check (plan in ('starter', 'business', 'professional')),
+  plan text not null check (plan in ('starter', 'business', 'professional', 'enterprise')),
   amount_kobo bigint not null check (amount_kobo > 0),
   status text not null default 'pending' check (status in ('pending', 'paid', 'failed')),
   created_at timestamptz not null default now(),

@@ -7,12 +7,16 @@ import LowStockCard from '../../components/dashboard/LowStockCard.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import Button from '../../components/ui/Button.jsx';
 import GettingStarted from '../../components/app/GettingStarted.jsx';
+import { withBase } from '../../lib/router.jsx';
 import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 import { buildDashboard } from '../../lib/analytics.js';
+import Attention from '../../components/app/Attention.jsx';
+import { newStoreOrders } from '../../lib/exceptions.js';
 
 export default function AppHome() {
   const { data, error } = useWorkspaceContext();
   const dash = useMemo(() => (data ? buildDashboard(data) : null), [data]);
+  const fresh = data ? newStoreOrders(data.orders).length : 0;
   const isNew = data && data.products.length === 0 && data.orders.length === 0;
 
   return (
@@ -23,6 +27,12 @@ export default function AppHome() {
           {error.message} If you have just set up the database, check that the schema was run in Supabase.
         </Notice>
       )}
+      {fresh > 0 && (
+        <Notice tone="info" title={`${fresh} new online-store order${fresh === 1 ? '' : 's'}`}>
+          Customers were told to pay you by bank transfer. <a href={withBase('/app/orders')}>Open Orders</a>.
+        </Notice>
+      )}
+      {data && <Attention data={data} />}
       {data && <GettingStarted data={data} />}
       {isNew && (
         <section className="card panel empty">

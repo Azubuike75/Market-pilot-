@@ -22,6 +22,10 @@ const sections = [
     body: ['Once a paid period has started and the plan works, the payment for that period is not refundable. You can simply choose not to pay again.'],
   },
   {
+    title: 'Featured adverts',
+    body: ['A featured advert costs ₦1,000 for 7 days. Once it is showing, the fee is not refunded, including if you delete the advert. If you were charged and it was never featured, or we removed it although it followed our rules, we refund you.'],
+  },
+  {
     title: 'How to ask',
     body: [
       `Email ${contact.email} or message ${contact.phoneDisplay} on WhatsApp. Give the email you signed up with, the date and the amount.`,

@@ -8,7 +8,7 @@ function PlanCard({ plan }) {
   const to = plan.id === 'free' ? '/signup' : `/signup?plan=${plan.id}`;
   return (
     <article className={`plan ${plan.recommended ? 'plan--featured' : ''}`.trim()}>
-      {plan.recommended && <Badge tone="purple" className="plan__flag">Most popular (proposed)</Badge>}
+      {plan.recommended && <Badge tone="purple" className="plan__flag">Recommended</Badge>}
       <h3>{plan.name}</h3>
       <p className="plan__blurb">{plan.blurb}</p>
       <p className="plan__price">

@@ -156,3 +156,30 @@ test('enterprise plan is priced on the server at 25,000', async () => {
   assert.equal(rows[0].amount_kobo, 2500000);
   assert.equal(rows[0].plan, 'enterprise');
 });
+
+test('featured advert: server price, own live advert only, activates when Paystack confirms', async () => {
+  reset();
+  const base = globalThis.fetch;
+  const ads = []; let live = true; let amount = 100000; let activations = 0;
+  globalThis.fetch = async (url, init = {}) => {
+    const json = (b) => ({ ok: true, json: async () => b });
+    if (url.includes('/rest/v1/promos?')) return json(live ? [{ id: 'x' }] : []);
+    if (url.includes('/rest/v1/promo_payments') && init.method === 'POST') { ads.push(JSON.parse(init.body)); return json([]); }
+    if (url.includes('/rest/v1/promo_payments')) return json(ads);
+    if (url.includes('/rpc/activate_feature')) { activations += 1; return json({ activated: true }); }
+    if (url.includes('/transaction/verify/pf_')) return json({ data: { status: 'success', amount, currency: 'NGN' } });
+    return base(url, init);
+  };
+  const promo = '11111111-1111-1111-1111-111111111111';
+  const [status, out] = await call({ action: 'feature_checkout', promo, amount: 1 });
+  assert.equal(status, 200);
+  assert.match(out.reference, /^pf_[a-f0-9]{32}$/);
+  assert.equal(ads[0].amount_kobo, 100000);
+  amount = 100;
+  assert.equal((await call({ action: 'feature_verify' }))[1].activated, 0);
+  amount = 100000;
+  assert.equal((await call({ action: 'feature_verify' }))[1].activated, 1);
+  assert.equal(activations, 1);
+  live = false;
+  assert.equal((await call({ action: 'feature_checkout', promo }))[0], 400);
+});

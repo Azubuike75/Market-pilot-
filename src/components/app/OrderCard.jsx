@@ -6,11 +6,12 @@ import Select from '../ui/Select.jsx';
 import Notice from '../ui/Notice.jsx';
 import DeliverySection from './DeliverySection.jsx';
 import { statusLabel as deliveryLabel, statusTone as deliveryTone } from '../../lib/delivery.js';
+import { orderMessageLink } from '../../lib/promos.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { orderPayment } from '../../lib/analytics.js';
 import { formatNaira, formatWhen, methodLabel, METHODS, orderRef, formatDate } from '../../lib/format.js';
 import { setOrderBranch } from '../../services/branches.js';
-import { deletePayment, listOrderItems, recordPayment, setOrderStatus } from '../../services/data.js';
+import { acceptStoreOrder, deletePayment, listOrderItems, recordPayment, setOrderStatus } from '../../services/data.js';
 
 const statusTone = { new: 'purple', packed: 'amber', delivered: 'green', cancelled: 'neutral' };
 const statusLabel = { new: 'New', packed: 'Packed', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -71,6 +72,7 @@ export default function OrderCard({ order, payments, branches = [], canAssign = 
           <strong>{formatNaira(order.total)}</strong>
           <span className="order__badges">
             {order.source === 'store' && <Badge tone="purple">Online store</Badge>}
+            {order.stock_held === false && order.status !== 'cancelled' && <Badge tone="amber">Waiting for you</Badge>}
             {order.branch_id && branches.find((b) => b.id === order.branch_id) && <Badge tone="neutral">{branches.find((b) => b.id === order.branch_id).name}</Badge>}
             <Badge tone={statusTone[order.status]}>{statusLabel[order.status]}</Badge>
             <Badge tone={payTone[info.status]}>{info.status}</Badge>
@@ -82,6 +84,13 @@ export default function OrderCard({ order, payments, branches = [], canAssign = 
       {open && (
         <div className="order__body">
           {message && <Notice tone="warning" role="alert">{message}</Notice>}
+
+          {order.stock_held === false && order.status !== 'cancelled' && (
+            <Notice title="New store order">
+              Stock is not taken yet. Call the customer, then accept. To reject it, choose “Cancel this order” below.
+              <div><Button onClick={() => run(acceptStoreOrder(order.id))} disabled={busy}>Accept order</Button></div>
+            </Notice>
+          )}
 
           {branches.length > 0 && canAssign && (
             <Select id={`branch-${order.id}`} label="Branch" value={order.branch_id || ''} onChange={(e) => run(setOrderBranch(order.id, e.target.value))}>
@@ -106,6 +115,14 @@ export default function OrderCard({ order, payments, branches = [], canAssign = 
             )}
             {order.customer_phone && (
               <p className="order__phone">Phone: <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a></p>
+            )}
+            {order.status !== 'cancelled' && items.data && orderMessageLink('receipt', { order, info, ref: orderRef(order.id), business, items: items.data }) && (
+              <div className="actions">
+                <a className="btn btn--secondary" target="_blank" rel="noopener noreferrer" href={orderMessageLink('receipt', { order, info, ref: orderRef(order.id), business, items: items.data })}>WhatsApp receipt</a>
+                {info.balance > 0 && order.stock_held !== false && (
+                  <a className="btn btn--secondary" target="_blank" rel="noopener noreferrer" href={orderMessageLink('reminder', { order, info, ref: orderRef(order.id), business })}>Debt reminder</a>
+                )}
+              </div>
             )}
           </section>
 

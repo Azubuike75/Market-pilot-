@@ -17,7 +17,7 @@ export default function About() {
         <div className="container">
           <h1 className="page-title">Software that helps small businesses stay in control</h1>
           <p className="lead">
-            MarketPilot is an early-stage business management platform for small and medium-sized businesses, starting
+            MarketPilot is a young business management platform for small and medium-sized businesses, starting
             in Nigeria. We are building tools that make everyday records (orders, payments, stock and money) simple
             enough to keep current from your phone, with AI assistance planned for later.
           </p>

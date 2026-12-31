@@ -11,7 +11,7 @@ export default function Pricing() {
     <>
       <section className="page-head">
         <div className="container">
-          <h1 className="page-title">Introductory proposed pricing</h1>
+          <h1 className="page-title">Simple pricing in naira</h1>
           <p className="lead">
             Five packages, priced in naira. Start free and move up when your business needs more.
           </p>

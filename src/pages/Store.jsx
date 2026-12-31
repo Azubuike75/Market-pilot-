@@ -99,7 +99,7 @@ export default function Store() {
           ) : (
             <Notice>{placed.business} will contact you with payment details{placed.phone ? ` (${placed.phone})` : ''}.</Notice>
           )}
-          <p className="rowcard__sub">Delivery fee, if there is one, is confirmed by the seller. You will be sent a tracking link.</p>
+          <p className="rowcard__sub">Delivery fee, if there is one, is confirmed by the seller.</p>
         </section>
       )}
 

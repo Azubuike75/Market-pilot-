@@ -9,6 +9,7 @@ export const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/features', label: 'Features' },
   { to: '/pricing', label: 'Pricing' },
+  { to: '/promos', label: 'Promos' },
   { to: '/about', label: 'About' },
   { to: '/login', label: 'Login' },
 ];

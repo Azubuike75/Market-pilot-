@@ -27,6 +27,18 @@ const sections = [
     title: 'Acceptable use',
     body: ['Do not use MarketPilot for anything illegal or fraudulent, to harm others, to try to break into other accounts or our systems, or to overload the service.'],
   },
+  {
+    title: 'Adverts',
+    body: [
+      [
+        'Sellers are responsible for their adverts and must follow Nigerian law, including advertising rules.',
+        'Not allowed: weapons, drugs, prescription medicines, stolen or fake goods, adult content, gambling and investment or “double your money” schemes.',
+        'We may reject or remove any advert. Approval is not a guarantee of the seller or the goods.',
+        'Deals are between buyer and seller. MarketPilot does not take part in them or hold money.',
+        'The WhatsApp number you put in an advert is shown to the public.',
+      ],
+    ],
+  },
   { title: 'Availability', body: ['We work to keep MarketPilot running, but as an early-stage service we cannot promise it will always be available or free of errors.'] },
   { title: 'Ending your account', body: ['You can stop using MarketPilot at any time and ask us to delete your account. We may suspend an account that breaks these terms.'] },
   { title: 'Limit of our responsibility', body: ['As far as the law allows, we are not responsible for indirect losses such as lost profit, and our total responsibility to you is limited to the amount you paid us in the 3 months before the problem. Nothing here limits rights you have under Nigerian law that cannot be limited.'] },

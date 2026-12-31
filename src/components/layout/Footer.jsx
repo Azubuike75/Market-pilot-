@@ -8,6 +8,7 @@ const columns = [
       { to: '/features', label: 'Features' },
       { to: '/pricing', label: 'Pricing' },
       { to: '/market', label: 'Market' },
+      { to: '/promos', label: 'Promos and news' },
       { to: '/dashboard', label: 'Dashboard preview' },
       { to: '/#faq', label: 'FAQ' },
     ],
@@ -64,7 +65,7 @@ export default function Footer() {
       </div>
       <div className="container footer__legal">
         <p>© {new Date().getFullYear()} MarketPilot. All rights reserved.</p>
-        <p>Early preview. Pricing is proposed and may change. Dashboard figures are demonstration data.</p>
+        <p>Prices may change. The dashboard preview uses demonstration data.</p>
       </div>
     </footer>
   );

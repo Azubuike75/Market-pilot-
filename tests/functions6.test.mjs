@@ -112,3 +112,21 @@ test('webhook: wrong amount, other events and unknown references do not activate
   await hook.handle(post(0, foreign, { 'x-paystack-signature': sign(foreign) }), henv);
   assert.equal(calls.length, 0);
 });
+
+test('webhook: a featured-advert payment uses the advert tables', async () => {
+  const ref = 'pf_' + 'a'.repeat(32);
+  const secret = 'sk_test_x';
+  const body = JSON.stringify({ event: 'charge.success', data: { reference: ref } });
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    const u = String(url); seen.push(u);
+    if (u.includes('/rest/v1/promo_payments')) return ok([{ reference: ref, amount_kobo: 100000, status: 'pending' }]);
+    if (u.includes('api.paystack.co')) return ok({ data: { status: 'success', amount: 100000, currency: 'NGN' } });
+    if (u.endsWith('/rpc/activate_feature')) return ok({ activated: true });
+    return ok({}, 404);
+  };
+  const sig = crypto.createHmac('sha512', secret).update(body).digest('hex');
+  const res = await hook.handle(post(0, body, { 'x-paystack-signature': sig }), { ...env, PAYSTACK_SECRET_KEY: secret });
+  assert.equal((await res.json()).activated, true);
+  assert.ok(!seen.some((u) => u.includes('billing_payments')));
+});

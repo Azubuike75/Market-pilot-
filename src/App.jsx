@@ -34,6 +34,9 @@ import Contact from './pages/Contact.jsx';
 import Billing from './pages/app/Billing.jsx';
 import Activity from './pages/app/Activity.jsx';
 import Branches from './pages/app/Branches.jsx';
+import Customers from './pages/app/Customers.jsx';
+import Promos from './pages/Promos.jsx';
+import MyPromos from './pages/app/MyPromos.jsx';
 
 // layout: 'site' (default) = navbar + footer, 'bare' = page draws its own chrome,
 // 'app' = signed-in area; requires a session.
@@ -52,6 +55,7 @@ const routes = [
   { path: '/reset-password', component: ResetPassword },
   { path: '/track', component: Track, layout: 'bare' },
   { path: '/market', component: Market },
+  { path: '/promos', component: Promos },
   { path: '/store', component: Store, layout: 'bare' },
   { path: '/rider', component: Rider, layout: 'bare' },
   { path: '/dashboard', component: Dashboard, layout: 'bare' },
@@ -60,11 +64,13 @@ const routes = [
   { path: '/app/assistant', component: Assistant, layout: 'app' },
   { path: '/app/orders', component: Orders, layout: 'app' },
   { path: '/app/deliveries', component: Deliveries, layout: 'app' },
+  { path: '/app/customers', component: Customers, layout: 'app' },
   { path: '/app/products', component: Products, layout: 'app' },
   { path: '/app/payments', component: Payments, layout: 'app' },
   { path: '/app/branches', component: Branches, layout: 'app' },
   { path: '/app/activity', component: Activity, layout: 'app' },
   { path: '/app/billing', component: Billing, layout: 'app' },
+  { path: '/app/promos', component: MyPromos, layout: 'app' },
   { path: '/app/settings', component: Settings, layout: 'app' },
 ];
 

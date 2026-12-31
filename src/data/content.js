@@ -11,7 +11,7 @@ export const features = [
       'Track status from new to delivered',
       'See each customer’s order history',
     ],
-    status: 'In development',
+    status: 'Live',
   },
   {
     id: 'payments',
@@ -25,7 +25,7 @@ export const features = [
       'See outstanding balances at a glance',
       'Keep a payment history for every customer',
     ],
-    status: 'In development',
+    status: 'Live',
   },
   {
     id: 'inventory',
@@ -39,7 +39,7 @@ export const features = [
       'Low-stock alerts with your own reorder levels',
       'Cost and selling price for every product',
     ],
-    status: 'In development',
+    status: 'Live',
   },
   {
     id: 'analytics',
@@ -53,7 +53,7 @@ export const features = [
       'Your best-selling products',
       'Expense tracking next to your sales',
     ],
-    status: 'In development',
+    status: 'Live',
   },
   {
     id: 'assistant',
@@ -142,6 +142,7 @@ export const plans = [
     features: [
       'Unlimited logins',
       'Unlimited branches',
+      '10 free featured adverts every 30 days',
       'Everything in Professional',
       'Onboarding help',
     ],
@@ -151,7 +152,7 @@ export const plans = [
 export const faqs = [
   {
     q: 'Can I use MarketPilot today?',
-    a: 'Not yet. MarketPilot is an early preview. You can explore this website and the demonstration dashboard, but sign-up and login are not connected to a live service, so no accounts are created.',
+    a: 'Yes. Create a free account, add your products and start recording orders.',
   },
   {
     q: 'Does MarketPilot take payments for me?',
@@ -166,8 +167,8 @@ export const faqs = [
     a: 'No. It is planned and not available. We will only describe it as available when it really is.',
   },
   {
-    q: 'Is the data on the dashboard real?',
-    a: 'No. Everything on the dashboard preview is demonstration data, labelled as such, created to show how the product is meant to look.',
+    q: 'Is the data on the dashboard preview real?',
+    a: 'The dashboard preview uses demonstration data and is labelled as such. After you sign up, your own dashboard shows only your records.',
   },
   {
     q: 'Who is MarketPilot for?',
@@ -185,14 +186,9 @@ export const faqs = [
 
 export const roadmap = [
   {
-    title: 'Public preview',
-    status: 'Now',
-    text: 'This website, the demonstration dashboard and proposed pricing, shared so we can gather feedback.',
-  },
-  {
     title: 'Accounts and core tools',
-    status: 'Next',
-    text: 'Sign-up and login, then orders, products, stock levels and payment records.',
+    status: 'Now',
+    text: 'Sign-up and login, orders, products, stock levels and payment records.',
   },
   {
     title: 'Delivery and waybills',

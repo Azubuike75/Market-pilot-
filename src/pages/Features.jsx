@@ -11,8 +11,7 @@ export default function Features() {
         <div className="container">
           <h1 className="page-title">Six tools to keep your business under control</h1>
           <p className="lead">
-            MarketPilot is an early preview. Each feature below is labelled as in development or planned, and the
-            mock-ups are illustrations, not a working product.
+            Each feature below is labelled as live or planned. The pictures are illustrations with invented figures.
           </p>
         </div>
       </section>
@@ -53,7 +52,7 @@ export default function Features() {
           <h2>Want to see these tools in a dashboard?</h2>
           <div className="actions">
             <Button to="/dashboard" variant="light" size="lg">Open dashboard preview</Button>
-            <Button to="/pricing" variant="outline-light" size="lg">View proposed pricing</Button>
+            <Button to="/pricing" variant="outline-light" size="lg">View pricing</Button>
           </div>
         </div>
       </section>

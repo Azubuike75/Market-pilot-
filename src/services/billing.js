@@ -22,5 +22,7 @@ async function callFunction(body) {
   return { data: null, error: { message: detail?.error || 'The billing service could not be reached. Has the paystack-billing function been deployed?' } };
 }
 
+export const startFeatureCheckout = (promo) => callFunction({ action: 'feature_checkout', promo });
+export const verifyFeatures = () => callFunction({ action: 'feature_verify' });
 export const startCheckout = (plan) => callFunction({ action: 'checkout', plan });
 export const verifyPayments = (reference) => callFunction({ action: 'verify', reference: reference || undefined });

@@ -69,6 +69,9 @@ export const createOrder = async ({ customerName, customerPhone, items }) =>
 export const setOrderStatus = async (orderId, status) =>
   supabase ? done(await supabase.rpc('set_order_status', { p_order: orderId, p_status: status })) : notConnected;
 
+export const acceptStoreOrder = async (orderId) =>
+  supabase ? done(await supabase.rpc('accept_store_order', { p_order: orderId })) : notConnected;
+
 export const recordPayment = async ({ orderId, amount, method, note }) =>
   supabase
     ? done(

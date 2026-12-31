@@ -56,7 +56,7 @@ export default function Home() {
               <Button to="/features" variant="secondary" size="lg">Explore Features</Button>
             </div>
             <p className="hero__note">
-              Early preview. The dashboard shown here uses demonstration data, and{' '}
+              The dashboard shown here uses demonstration data, and{' '}
               <Link to="/dashboard">you can open the full preview</Link>.
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function Home() {
           <SectionHeader
             id="features-title"
             title="Everything you need to run the day"
-            lead="Six tools, designed to work together. Some are in development and some are planned, and each is labelled."
+            lead="Six tools, designed to work together. Each is labelled as live or planned."
             action={<Button to="/features" variant="secondary">See all features</Button>}
           />
           <div className="feature-grid">

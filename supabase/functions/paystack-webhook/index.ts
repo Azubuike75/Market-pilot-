@@ -43,13 +43,16 @@ export async function handle(req, env) {
   let event;
   try { event = JSON.parse(raw); } catch (_e) { return json({ ok: true, ignored: 'not json' }); }
   const ref = String(event?.data?.reference || '');
-  if (event?.event !== 'charge.success' || !/^mp_[a-f0-9]{32}$/.test(ref)) return json({ ok: true, ignored: true });
+  if (event?.event !== 'charge.success' || !/^(mp|pf)_[a-f0-9]{32}$/.test(ref)) return json({ ok: true, ignored: true });
 
+  // pf_ references are featured adverts, mp_ are plans.
+  const feature = ref.startsWith('pf_');
+  const table = feature ? 'promo_payments' : 'billing_payments';
   let auth;
   let rowRes;
   for (const k of keys) {
     auth = headersFor(k);
-    rowRes = await fetch(`${env.SUPABASE_URL}/rest/v1/billing_payments?reference=eq.${ref}&select=reference,amount_kobo,status`, { headers: auth });
+    rowRes = await fetch(`${env.SUPABASE_URL}/rest/v1/${table}?reference=eq.${ref}&select=reference,amount_kobo,status`, { headers: auth });
     if (rowRes.ok) break;
   }
   if (!rowRes.ok) return json({ error: 'db' }, 500); // Paystack will retry
@@ -63,7 +66,7 @@ export async function handle(req, env) {
   if (!ver.ok || t?.status !== 'success' || t.amount !== Number(row.amount_kobo) || t.currency !== 'NGN') {
     return json({ ok: true, ignored: 'not confirmed' });
   }
-  const act = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/activate_paid`, {
+  const act = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${feature ? 'activate_feature' : 'activate_paid'}`, {
     method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_reference: ref }),
   });
   if (!act.ok) return json({ error: 'activate failed' }, 500); // Paystack will retry

@@ -17,7 +17,6 @@ export default function AuthLayout({ title, subtitle, children }) {
             </li>
           ))}
         </ul>
-        <p className="auth__note">Early preview. Accounts are not live yet.</p>
       </aside>
       <div className="auth__main">
         <div className="card auth__card">

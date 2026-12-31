@@ -7,6 +7,8 @@
 
 const PRICES = { starter: 3000, business: 7500, professional: 15000, enterprise: 25000 };
 
+const FEATURE_PRICE = 1000; // featured advert, 7 days
+
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -124,6 +126,53 @@ export async function handle(req, env) {
       }
     }
     return reply({ mode, checked: list.length, activated });
+  }
+
+  // Featured adverts. The price is decided here, never by the browser.
+  const activateFeature = async (reference) => {
+    const act = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/activate_feature`, {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_reference: reference }),
+    });
+    return (await act.json().catch(() => ({})))?.activated === true;
+  };
+
+  if (body.action === 'feature_checkout') {
+    const id = String(body.promo || '');
+    if (!/^[0-9a-f-]{36}$/.test(id)) return reply({ error: 'Choose an advert.' }, 400);
+    const ad = await (await db(`promos?id=eq.${id}&business_id=eq.${businessId}&status=eq.approved&expires_at=gt.${new Date().toISOString()}&select=id`)).json();
+    if (!Array.isArray(ad) || !ad.length) return reply({ error: 'Only your live, approved adverts can be featured.' }, 400);
+    const since = new Date(Date.now() - 86400000).toISOString();
+    const open = await (await db(`promo_payments?business_id=eq.${businessId}&status=eq.pending&created_at=gte.${since}&select=id`)).json();
+    if (Array.isArray(open) && open.length >= 10) return reply({ error: 'Too many unfinished payments. Try again tomorrow.' }, 429);
+    const reference = `pf_${crypto.randomUUID().replaceAll('-', '')}`;
+    const saved = await db('promo_payments', {
+      method: 'POST',
+      body: JSON.stringify({ business_id: businessId, promo_id: id, reference, amount_kobo: FEATURE_PRICE * 100 }),
+    });
+    if (!saved.ok) return reply({ error: 'Could not start the payment.' }, 502);
+    const init = await paystack('/transaction/initialize', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: user.email, amount: FEATURE_PRICE * 100, currency: 'NGN', reference,
+        callback_url: `${env.SITE_URL.replace(/\/+$/, '')}/app/promos`,
+        metadata: { business_id: businessId, promo_id: id },
+      }),
+    });
+    const out = await init.json().catch(() => ({}));
+    if (!init.ok || !out?.data?.authorization_url) return reply({ error: 'Paystack could not start the payment.' }, 502);
+    return reply({ url: out.data.authorization_url, reference, mode });
+  }
+
+  if (body.action === 'feature_verify') {
+    const since = new Date(Date.now() - 3 * 86400000).toISOString();
+    const rows = await (await db(`promo_payments?business_id=eq.${businessId}&status=eq.pending&created_at=gte.${since}&select=reference,amount_kobo`)).json();
+    let activated = 0;
+    for (const row of (Array.isArray(rows) ? rows : []).slice(0, 10)) {
+      const res = await paystack(`/transaction/verify/${encodeURIComponent(row.reference)}`);
+      const t = (await res.json().catch(() => ({})))?.data;
+      if (res.ok && t?.status === 'success' && t.amount === Number(row.amount_kobo) && t.currency === 'NGN' && await activateFeature(row.reference)) activated += 1;
+    }
+    return reply({ mode, activated });
   }
 
   return reply({ error: 'Unknown action.' }, 400);

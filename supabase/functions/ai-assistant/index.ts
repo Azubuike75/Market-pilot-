@@ -25,6 +25,15 @@ function limited(id) {
 
 const round = (n) => Math.round(n * 100) / 100;
 
+// The new publishable key if Supabase provides it, otherwise the old anon key.
+function publicKey(env) {
+  try {
+    const k = JSON.parse(env.SUPABASE_PUBLISHABLE_KEYS || '{}').default;
+    if (k) return k;
+  } catch (_e) { /* ignore */ }
+  return env.SUPABASE_ANON_KEY;
+}
+
 export function buildFacts(data) {
   const names = data.outstanding.customers.slice(0, 20).map((c) => c.name);
   const periods = {};
@@ -87,7 +96,7 @@ export async function handle(req, env) {
   if (!env.ANTHROPIC_API_KEY || !env.AI_ALLOWED_EMAILS) return reply({ error: 'AI is not configured.' }, 503);
 
   const authorization = req.headers.get('Authorization') || '';
-  const headers = { apikey: env.SUPABASE_ANON_KEY, Authorization: authorization, 'Content-Type': 'application/json' };
+  const headers = { apikey: publicKey(env), Authorization: authorization, 'Content-Type': 'application/json' };
   const who = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers });
   if (!who.ok) return reply({ error: 'Please log in again.' }, 401);
   const user = await who.json();
@@ -145,6 +154,7 @@ if (typeof Deno !== 'undefined') {
     handle(req, {
       SUPABASE_URL: Deno.env.get('SUPABASE_URL'),
       SUPABASE_ANON_KEY: Deno.env.get('SUPABASE_ANON_KEY'),
+      SUPABASE_PUBLISHABLE_KEYS: Deno.env.get('SUPABASE_PUBLISHABLE_KEYS'),
       ANTHROPIC_API_KEY: Deno.env.get('ANTHROPIC_API_KEY'),
       AI_ALLOWED_EMAILS: Deno.env.get('AI_ALLOWED_EMAILS'),
       AI_MODEL: Deno.env.get('AI_MODEL'),

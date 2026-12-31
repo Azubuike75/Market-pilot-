@@ -1,3 +1,4 @@
+import InstallCard from '../ui/InstallCard.jsx';
 import Logo from '../ui/Logo.jsx';
 import { Link } from '../../lib/router.jsx';
 
@@ -63,6 +64,7 @@ export default function Footer() {
           </nav>
         ))}
       </div>
+      <InstallCard />
       <div className="container footer__legal">
         <p>© {new Date().getFullYear()} MarketPilot. All rights reserved.</p>
         <p>Prices may change. The dashboard preview uses demonstration data.</p>

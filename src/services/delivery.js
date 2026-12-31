@@ -1,4 +1,5 @@
 // Delivery reads and writes. Row Level Security keeps each account to its own deliveries.
+import { fetchAll } from '../lib/fetchAll.js';
 import { supabase } from '../lib/supabase.js';
 
 const notConnected = { data: null, error: { code: 'not_connected', message: 'The backend is not connected.' } };
@@ -18,7 +19,7 @@ const done = ({ data, error }) => {
 };
 
 export const listDeliveries = async () =>
-  supabase ? done(await supabase.from('deliveries').select('*').order('created_at', { ascending: false }).limit(1000)) : notConnected;
+  supabase ? done(await fetchAll(() => supabase.from('deliveries').select('*').order('created_at', { ascending: false }).order('id'))) : notConnected;
 
 // Saves the details. Creates the delivery on first save, updates it after.
 export async function saveDelivery(orderId, existingId, payload) {

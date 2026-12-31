@@ -17,6 +17,15 @@ const cors = {
 const reply = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
+// The new publishable key if Supabase provides it, otherwise the old anon key.
+function publicKey(env) {
+  try {
+    const k = JSON.parse(env.SUPABASE_PUBLISHABLE_KEYS || '{}').default;
+    if (k) return k;
+  } catch (_e) { /* ignore */ }
+  return env.SUPABASE_ANON_KEY;
+}
+
 function serverKeys(env) {
   const out = [];
   try {
@@ -37,7 +46,7 @@ export async function handle(req, env) {
   const mode = env.PAYSTACK_SECRET_KEY.startsWith('sk_live') ? 'live' : 'test';
 
   const who = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: req.headers.get('Authorization') || '' },
+    headers: { apikey: publicKey(env), Authorization: req.headers.get('Authorization') || '' },
   });
   if (!who.ok) return reply({ error: 'Please log in again.' }, 401);
   const user = await who.json();

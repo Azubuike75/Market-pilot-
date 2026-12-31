@@ -1,6 +1,7 @@
 // All reads and writes for the signed-in business. Row Level Security in the database
 // guarantees an account can only ever touch its own rows.
 import { supabase } from '../lib/supabase.js';
+import { fetchAll } from '../lib/fetchAll.js';
 import { acceptInvites } from './team.js';
 
 const notConnected = { data: null, error: { code: 'not_connected', message: 'The backend is not connected.' } };
@@ -8,19 +9,21 @@ const notConnected = { data: null, error: { code: 'not_connected', message: 'The
 const done = ({ data, error }) =>
   error ? { data: null, error: { code: error.code || 'error', message: error.message } } : { data, error: null };
 
-// Loads the most recent 1,000 orders and payments (the API's default page size).
+// Loads every record, newest first. The id keeps pages in a fixed order.
+const every = (table, column, ascending = false) =>
+  fetchAll(() => supabase.from(table).select('*').order(column, { ascending }).order('id'));
 export async function loadWorkspace() {
   if (!supabase) return notConnected;
   const { data: sess } = await supabase.auth.getSession();
   await acceptInvites(sess?.session?.user?.id);
   const [business, products, orders, payments, expenses, deliveries, branches, myBranch] = await Promise.all([
     supabase.from('businesses').select('*'),
-    supabase.from('products').select('*').order('name', { ascending: true }),
-    supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(1000),
-    supabase.from('payments').select('*').order('paid_at', { ascending: false }).limit(1000),
-    supabase.from('expenses').select('*').order('spent_on', { ascending: false }).limit(1000),
+    every('products', 'name', true),
+    every('orders', 'created_at'),
+    every('payments', 'paid_at'),
+    every('expenses', 'spent_on'),
     // Delivery is optional: if its database script has not been run yet, everything else still loads.
-    supabase.from('deliveries').select('*').order('created_at', { ascending: false }).limit(1000),
+    every('deliveries', 'created_at'),
     // Branches are optional too (supabase/phase7_enterprise_branches.sql).
     supabase.from('branches').select('*').order('name', { ascending: true }),
     supabase.rpc('my_branch_id'),

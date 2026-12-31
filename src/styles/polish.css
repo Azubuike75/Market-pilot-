@@ -1,0 +1,25 @@
+/* Visual finish. Loaded last; looks only, so deleting this file restores the old design. */
+html { -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+.btn { transition: transform .12s, box-shadow .2s, background-color .2s; }
+.btn:active, .chip:active, .pcard__add:active, .bbar__add:active { transform: scale(.96); }
+.btn--primary { background: linear-gradient(135deg, var(--purple-500), var(--purple-700)); }
+.btn--primary:hover { background: linear-gradient(135deg, var(--purple-600), var(--purple-700)); }
+.card, .stat { border-color: rgba(96, 53, 224, .09); }
+.stat { background: linear-gradient(160deg, #fff 55%, var(--purple-50)); }
+.input { min-height: 48px; border-radius: var(--r-md); }
+.app { background: radial-gradient(120% 320px at 50% 0, var(--purple-100), transparent 70%) no-repeat, var(--soft); }
+.app__title h1 { color: var(--navy-900); }
+.pcard { transition: transform .2s, box-shadow .2s; }
+@media (hover: hover) { .pcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); } }
+.shophead { border-radius: var(--r-xl); box-shadow: var(--shadow-lg); }
+.cartbar { box-shadow: var(--shadow-lg); }
+.chip { transition: background-color .15s, color .15s; }
+.bbar { background: rgba(255, 255, 255, .94); backdrop-filter: blur(14px); box-shadow: 0 -10px 30px -20px rgba(15, 26, 71, .35); }
+.bbar__add { background: linear-gradient(135deg, var(--purple-500), var(--purple-700)); box-shadow: 0 10px 22px -8px rgba(96, 53, 224, .8); }
+.bbar__btn.is-active svg { transform: translateY(-2px); }
+.netbar { background: var(--amber-100); color: var(--amber-700); padding: 8px 16px; font-size: .85rem; font-weight: 600; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .app__main > * { animation: rise .3s ease-out backwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+}

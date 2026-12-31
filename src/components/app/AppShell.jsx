@@ -1,3 +1,4 @@
+import AppStatus from './AppStatus.jsx';
 import Logo from '../ui/Logo.jsx';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -10,7 +11,7 @@ import { WorkspaceProvider, useWorkspaceContext } from '../../hooks/WorkspaceCon
 const nav = [
   { to: '/app', label: 'Overview', icon: 'grid' },
   { to: '/app/insights', label: 'Insights', icon: 'analytics', hideRestricted: true },
-  { to: '/app/assistant', label: 'Assistant', icon: 'sparkles', hideRestricted: true },
+  { to: '/app/assistant', label: 'Business Q&A', icon: 'sparkles', hideRestricted: true },
   { to: '/app/orders', label: 'Orders', icon: 'orders' },
   { to: '/app/customers', label: 'Customers', icon: 'users' },
   { to: '/app/deliveries', label: 'Deliveries', icon: 'truck' },
@@ -101,6 +102,7 @@ function Frame({ children }) {
           </div>
         </div>
       </header>
+      <AppStatus />
       <div className="app__body">
         <aside className="app__side">
           <NavItems className="dnav dnav--side" items={items} />

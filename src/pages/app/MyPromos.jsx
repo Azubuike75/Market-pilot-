@@ -101,6 +101,8 @@ export default function MyPromos() {
       <PageTitle title="Promos" subtitle="Advertise your products. Adverts are checked first and stay up for 30 days. Featured adverts show at the top for 7 days." />
       {message && <Notice role="status">{message}</Notice>}
 
+      <Notice title="Before you post">Sell only real, legal goods. No fake or unapproved drugs, investment schemes or claims about people you cannot prove. Posts that break these rules are rejected.</Notice>
+
       <form className="card panel formgrid" onSubmit={submit} noValidate>
         <Field id="ad-title" label="Title" value={form.title} onChange={set('title')} maxLength={80} />
         <Field id="ad-body" label="Description" value={form.body} onChange={set('body')} maxLength={1000} />

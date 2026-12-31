@@ -52,7 +52,7 @@ function AssistantPage() {
 
   return (
     <>
-      <PageTitle title="Assistant" subtitle="Ask about your sales, profit, stock and who owes you." />
+      <PageTitle title="Business Q&A" subtitle="Ask about your sales, profit, stock and who owes you." />
       <LoadState loading={loading} error={error}>
         {data && (
           <>

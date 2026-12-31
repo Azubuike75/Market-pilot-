@@ -159,7 +159,7 @@ export const faqs = [
     a: 'No. Payment tracking is for recording payments you receive, such as bank transfers or cash. This is separate from MarketPilot’s own subscription, which is paid through Paystack.',
   },
   {
-    q: 'Are the prices final?',
+    q: 'Will I be charged automatically?',
     a: 'No. Each payment buys 30 days and does not renew by itself. Prices may change.',
   },
   {

@@ -102,3 +102,20 @@ See `PHASE3.md`. Run `supabase/phase3_billing.sql`, deploy the `paystack-billing
 
 See `PHASE8.md`.
 
+## Phase 9: news from people and groups
+
+Run `supabase/phase9_news.sql` once in the Supabase SQL Editor (after phase 8).
+
+## Phase 10: CAPTCHA and WhatsApp store previews
+
+1. Create a separate Cloudflare Worker named `marketpilot-share` and paste in `worker/share.js`. `wrangler.jsonc` does not deploy it.
+2. Worker variables: `SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and as Secrets `SUPABASE_SERVICE_KEY` and `TURNSTILE_SECRET`.
+3. Put the Worker address and the Turnstile Site Key in `src/data/site.js`.
+4. Upload, then place a test store order.
+5. Only if it works, run `supabase/phase10_lock_orders.sql`. Running phase 4 again would undo the lock.
+
+Supabase plans to retire the `anon` and `service_role` keys in early 2027. Move to publishable and secret keys before then.
+
+## Lock money records
+
+Run `supabase/lock_money_edits.sql` once. Run it again if you ever re-run older SQL files.

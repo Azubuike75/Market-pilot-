@@ -31,3 +31,15 @@ export const notifySeller = (slug, orderRef) => {
   if (!supabase) return;
   supabase.functions.invoke('notify-order', { body: { slug, order_ref: orderRef } }).catch(() => {});
 };
+
+// Seller confirmed a delivery: the notify-order function emails the buyer the tracking link, once, only if they gave an email.
+export const notifyTracking = (orderId) => {
+  if (!supabase) return;
+  supabase.functions.invoke('notify-order', { body: { type: 'tracking', order_id: orderId } }).catch(() => {});
+};
+
+// A buyer reported a shop: the same function emails the platform owner once.
+export const notifyReport = (reportId) => {
+  if (!supabase) return;
+  supabase.functions.invoke('notify-order', { body: { type: 'report', report_id: reportId } }).catch(() => {});
+};

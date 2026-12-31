@@ -100,7 +100,7 @@ See `PHASE3.md`. Run `supabase/phase3_billing.sql`, deploy the `paystack-billing
 
 ## Phase 8: order safety and Promos
 
-See `PHASE8.md`.
+See `PHASE8.md`. Phase 11 (buyer email, tracking email, report a shop, Verified badge): see `PHASE11.md`.
 
 ## Phase 9: news from people and groups
 
@@ -119,6 +119,3 @@ Supabase plans to retire the `anon` and `service_role` keys in early 2027. Move 
 ## Lock money records
 
 Run `supabase/lock_money_edits.sql` once. Run it again if you ever re-run older SQL files.
-
-
-

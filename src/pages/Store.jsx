@@ -9,6 +9,8 @@ import Select from '../components/ui/Select.jsx';
 import { NIGERIA_STATES } from '../lib/delivery.js';
 import { formatNaira } from '../lib/format.js';
 import Thumb from '../components/ui/Thumb.jsx';
+import VerifiedBadge from '../components/ui/VerifiedBadge.jsx';
+import ReportShop from '../components/ReportShop.jsx';
 import { bankReady, cartCount, cartLines, cartTotal, categoriesIn, filterProducts, hotProducts, maxQty, setQty, validateCheckout } from '../lib/store.js';
 import { paidLink } from '../lib/promos.js';
 import Turnstile from '../components/ui/Turnstile.jsx';
@@ -22,7 +24,7 @@ export default function Store() {
   const slug = (query.s || '').trim().toLowerCase();
   const [state, setState] = useState({ loading: true, store: null, error: null });
   const [cart, setCart] = useState({});
-  const [form, setForm] = useState({ name: '', phone: '', address: '', state: '', city: '', note: '' });
+  const [form, setForm] = useState({ name: '', phone: '', address: '', email: '', state: '', city: '', note: '' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
@@ -124,13 +126,14 @@ export default function Store() {
             <Notice>{placed.business} will contact you with payment details{placed.phone ? ` (${placed.phone})` : ''}.</Notice>
           )}
           <p className="rowcard__sub">Delivery fee, if there is one, is confirmed by the seller.</p>
+          <ReportShop slug={slug} orderRef={placed.order_ref} />
         </section>
       )}
 
       {store && !placed && (
         <>
           <header className="shophead" style={store.banner ? { backgroundImage: `linear-gradient(180deg, rgba(20,16,60,.15), rgba(20,16,60,.75)), url(${store.banner})` } : undefined}>
-            <h1>{store.name}</h1>
+            <h1>{store.name}{store.verified && <> <VerifiedBadge /></>}</h1>
             {store.note && <p>{store.note}</p>}
           </header>
 
@@ -204,6 +207,7 @@ export default function Store() {
               <Field id="st-name" label="Your full name" value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
               <Field id="st-phone" label="Phone number" inputMode="tel" value={form.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
               <Field id="st-addr" label="Delivery address" value={form.address} onChange={set('address')} error={errors.address} autoComplete="street-address" />
+              <Field id="st-email" label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" optional hint="We email your tracking link here when the seller ships." />
               <Select id="st-state" label="State" value={form.state} onChange={set('state')}>
                 <option value="">Select a state</option>
                 {NIGERIA_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -221,6 +225,7 @@ export default function Store() {
       {store && !placed && lines.length > 0 && (
         <a className="cartbar" href="#checkout">View order ({cartCount(cart)}) · {formatNaira(total)}</a>
       )}
+      {store && !placed && <ReportShop slug={slug} />}
       <p className="rowcard__sub">Orders are fulfilled by the seller. MarketPilot is a record-keeping tool and does not handle your money.</p>
     </div>
   );

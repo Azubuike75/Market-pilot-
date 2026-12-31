@@ -5,12 +5,12 @@ import { supabase } from '../lib/supabase.js';
 
 const notConnected = { data: null, error: { code: 'not_connected', message: 'The backend is not connected.' } };
 
-const SETUP = 'The online store is not set up yet. In Supabase, open SQL Editor and run supabase/phase4_store_rider.sql, then supabase/phase5_market.sql, once each.';
+const SETUP = 'The online store is not set up yet. In Supabase, open SQL Editor and run supabase/phase4_store_rider.sql, phase5_market.sql and phase11_trust_tracking.sql, once each.';
 
 const done = ({ data, error }) => {
   if (!error) return { data, error: null };
   const msg = error.message || '';
-  if (/get_store|place_store_order|rider_view|rider_update|reset_rider_link|store_slug|rider_token|get_market|market_listed|store_banner_url|image_url|schema cache|does not exist/i.test(msg)) {
+  if (/get_store|place_store_order|report_shop|shop_reports|customer_email|verify_|verified|rider_view|rider_update|reset_rider_link|store_slug|rider_token|get_market|market_listed|store_banner_url|image_url|schema cache|does not exist/i.test(msg)) {
     return { data: null, error: { code: error.code || 'error', message: SETUP, setup: true } };
   }
   if (/businesses_store_slug_key|duplicate key/i.test(msg)) {
@@ -34,6 +34,7 @@ export async function placeStoreOrder(slug, f, items, token) {
     p_city: f.city || '',
     p_note: f.note || '',
     p_items: items.map((i) => ({ product_id: i.id, qty: i.qty })),
+    ...(String(f.email || '').trim() ? { p_email: String(f.email).trim() } : {}),
   };
   if (!captchaOn) return done(await supabase.rpc('place_store_order', order));
   try {
@@ -87,3 +88,34 @@ export async function uploadShopImage(businessId, blob) {
   const { data } = supabase.storage.from('shop-images').getPublicUrl(path);
   return { data: data.publicUrl, error: null };
 }
+
+// Public: a buyer reports a shop. No sign-in. Returns the report id.
+export const reportShop = async (slug, f, orderRef = '') =>
+  supabase
+    ? done(
+        await supabase.rpc('report_shop', {
+          p_slug: slug,
+          p_reason: f.reason,
+          p_message: f.message,
+          p_contact: f.contact || '',
+          p_order_ref: orderRef || '',
+        }),
+      )
+    : notConnected;
+
+// Seller asks to be verified. Only the platform owner can switch the Verified badge on.
+export const requestVerification = async (businessId, v) =>
+  supabase
+    ? done(
+        await supabase
+          .from('businesses')
+          .update({
+            verify_photo_url: v.photo || null,
+            verify_address: v.address || null,
+            verify_lat: v.lat === '' || v.lat === null || v.lat === undefined ? null : Number(v.lat),
+            verify_lng: v.lng === '' || v.lng === null || v.lng === undefined ? null : Number(v.lng),
+            verify_requested_at: new Date().toISOString(),
+          })
+          .eq('id', businessId),
+      )
+    : notConnected;

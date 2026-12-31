@@ -10,6 +10,7 @@ import { workerUrl } from '../../data/site.js';
 import { bankReady, slugProblem, slugify, storeUrl } from '../../lib/store.js';
 import TeamSection from '../../components/app/TeamSection.jsx';
 import BranchesSection from '../../components/app/BranchesSection.jsx';
+import VerifySection from '../../components/app/VerifySection.jsx';
 import ExportSection from '../../components/app/ExportSection.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getBilling } from '../../services/billing.js';
@@ -160,6 +161,7 @@ export default function Settings() {
             {link && data?.business?.store_enabled && <a className="linkbtn" href={link} target="_blank" rel="noreferrer">Open store</a>}
           </div>
         </form>}
+        {isOwner && data?.business && <VerifySection business={data.business} onChanged={reload} />}
         {isOwner && <BranchesSection branches={data?.branches || []} onChanged={reload} />}
         {isOwner && <TeamSection branches={data?.branches || []} onChanged={reload} />}
         {isOwner && data && <ExportSection data={data} plan={billing.data?.plan} />}

@@ -47,8 +47,28 @@ export function validateCheckout(f) {
   const digits = String(f.phone || '').replace(/\D/g, '');
   if (digits.length < 10 || digits.length > 15) e.phone = 'Enter a valid phone number.';
   if (String(f.address || '').trim().length < 5) e.address = 'Enter your delivery address.';
+  const mail = String(f.email || '').trim();
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) e.email = 'Enter a valid email, or leave it empty.';
   return e;
 }
+
+export const REPORT_REASONS = [
+  { id: 'not_delivered', label: 'I paid and did not get my order' },
+  { id: 'wrong_item', label: 'I got the wrong or a bad item' },
+  { id: 'scam', label: 'This shop looks like a scam' },
+  { id: 'other', label: 'Something else' },
+];
+
+export function validateReport(f) {
+  const e = {};
+  if (!REPORT_REASONS.some((r) => r.id === f.reason)) e.reason = 'Choose what went wrong.';
+  const len = String(f.message || '').trim().length;
+  if (len < 5 || len > 500) e.message = 'Tell us what happened (5 to 500 letters).';
+  if (String(f.contact || '').length > 80) e.contact = 'That is too long.';
+  return e;
+}
+
+export const verifyStatus = (b) => (b?.verified ? 'verified' : b?.verify_requested_at ? 'pending' : 'none');
 
 export const bankReady = (b) => Boolean(b?.bank_name && b?.bank_account_no && b?.bank_account_name);
 

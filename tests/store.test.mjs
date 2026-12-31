@@ -74,3 +74,19 @@ test('shop search, categories and hot ranking', () => {
   assert.equal(initialOf('  rice'), 'R');
   assert.equal(initialOf(''), '?');
 });
+
+import { validateReport, verifyStatus } from '../src/lib/store.js';
+test('checkout email is optional but must look like an email', () => {
+  const base = { name: 'Ada Obi', phone: '08030000000', address: '5 Market Rd' };
+  assert.deepEqual(validateCheckout({ ...base, email: '' }), {});
+  assert.deepEqual(validateCheckout({ ...base, email: 'ada@mail.com' }), {});
+  assert.ok(validateCheckout({ ...base, email: 'ada@' }).email);
+});
+test('report validation and verify status', () => {
+  assert.deepEqual(validateReport({ reason: 'scam', message: 'took my money' }), {});
+  assert.ok(validateReport({ reason: '', message: 'took my money' }).reason);
+  assert.ok(validateReport({ reason: 'scam', message: 'no' }).message);
+  assert.equal(verifyStatus({ verified: true }), 'verified');
+  assert.equal(verifyStatus({ verify_requested_at: '2026-01-01' }), 'pending');
+  assert.equal(verifyStatus({}), 'none');
+});

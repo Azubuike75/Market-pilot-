@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, withBase } from '../lib/router.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import Thumb from '../components/ui/Thumb.jsx';
+import VerifiedBadge from '../components/ui/VerifiedBadge.jsx';
 import { formatNaira } from '../lib/format.js';
 import { CATEGORIES, filterProducts, hotProducts } from '../lib/store.js';
 import { getMarket } from '../services/store.js';
@@ -80,6 +81,7 @@ export default function Market() {
                 <a className="card shopcard" href={shopHref(s.slug)}>
                   <span className="shopcard__cover" style={s.banner ? { backgroundImage: `url(${s.banner})` } : undefined}><b>{s.name[0]?.toUpperCase()}</b></span>
                   <strong>{s.name}</strong>
+                  {s.verified && <VerifiedBadge />}
                   <span className="rowcard__sub">{s.count} product{s.count === 1 ? '' : 's'}</span>
                 </a>
               </li>
@@ -100,7 +102,7 @@ export default function Market() {
                   <div className="pcard__body">
                     <strong>{p.name}</strong>
                     <span className="pcard__price">{formatNaira(p.price)}</span>
-                    <span className="rowcard__sub">{p.store_name}</span>
+                    <span className="rowcard__sub">{p.store_name}{p.verified ? ' ✓' : ''}</span>
                   </div>
                 </a>
               </li>
@@ -108,7 +110,7 @@ export default function Market() {
           </ul>
         </section>
       )}
-      <p className="rowcard__sub">Sellers are independent businesses. MarketPilot does not handle payments or deliveries and cannot vouch for any seller. Pay only after you are happy with who you are buying from. To report a shop, <Link to="/contact">contact us</Link>.</p>
+      <p className="rowcard__sub">Sellers are independent businesses. MarketPilot does not handle payments or deliveries and cannot vouch for any seller. Pay only after you are happy with who you are buying from. Every shop page has a “Report this shop” button.</p>
     </div>
   );
 }

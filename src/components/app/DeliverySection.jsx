@@ -10,6 +10,7 @@ import {
   DELIVERY_STATUSES, NIGERIA_STATES, deliveryFinancials, statusLabel, statusTone, timelineFromLog,
   toForm, toPayload, trackingUrl, validateDelivery,
 } from '../../lib/delivery.js';
+import { notifyTracking } from '../../services/team.js';
 import { confirmDelivery, saveDelivery, setDeliveryStatus, updateDeliveryMoney } from '../../services/delivery.js';
 import { downloadWaybill, printWaybill } from '../../lib/waybillPdf.js';
 import { riderUrl } from '../../lib/store.js';
@@ -55,7 +56,10 @@ export default function DeliverySection({ order, delivery, business, items, onCh
     if (!res.error) setEditing(false);
   };
 
-  const confirm = () => run(confirmDelivery(order.id));
+  const confirm = async () => {
+    const res = await run(confirmDelivery(order.id));
+    if (!res?.error && order.customer_email) notifyTracking(order.id);
+  };
   const changeStatus = (e) => run(setDeliveryStatus(delivery.id, e.target.value));
 
   const saveRider = async () => {
@@ -187,7 +191,7 @@ export default function DeliverySection({ order, delivery, business, items, onCh
               <Button variant="ghost" onClick={() => setEditing(true)}>Edit details</Button>
             </div>
           )}
-          {!confirmed && !cancelled && <p className="delivery__note">Confirming creates the waybill number and starts tracking. You can still edit the details afterwards.</p>}
+          {!confirmed && !cancelled && <p className="delivery__note">Confirming creates the waybill number and starts tracking.{order.customer_email ? ' The buyer is emailed the tracking link automatically.' : ''} You can still edit the details afterwards.</p>}
 
           {confirmed && !cancelled && (
             <>

@@ -101,8 +101,16 @@
 .app__demo { display: grid; gap: 10px; justify-items: start; padding: 14px; border-radius: var(--r-md); background: var(--purple-50); border: 1px solid var(--purple-100); font-size: 0.85rem; }
 
 .duo--end { align-items: start; }
+/* Phone bottom bar */
+.bbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bbar__row { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 64px; }
+.bbar__btn { display: grid; justify-items: center; gap: 2px; border: 0; background: transparent; font-size: 0.72rem; font-weight: 600; color: var(--text); text-decoration: none; }
+.bbar__btn.is-active { color: var(--purple-700); }
+.bbar__add { justify-self: center; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--purple-600); color: #fff; font-size: 1.8rem; text-decoration: none; }
+.bbar__sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 12px; border-bottom: 1px solid var(--line); max-height: 60vh; overflow-y: auto; }
+@media (max-width: 1023px) { .app__main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 1024px) {
-  .app__bar .dnav--tabs { display: none; }
+  .bbar { display: none; }
   .app__bar-inner { padding: 0 28px; }
   .app__body { display: grid; grid-template-columns: 240px 1fr; }
   .app__side { display: grid; gap: 20px; align-content: start; position: sticky; top: 64px; height: calc(100vh - 64px); padding: 24px 16px; background: #fff; border-right: 1px solid var(--line); }

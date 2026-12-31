@@ -36,3 +36,6 @@ export function describeBilling(b, now = new Date()) {
 
 export const buttonLabel = (currentPlan, plan, price) =>
   currentPlan === plan ? `Renew for 30 days (₦${new Intl.NumberFormat('en-NG').format(price)})` : `Pay ₦${new Intl.NumberFormat('en-NG').format(price)} for 30 days`;
+
+// What each plan sees in Insights. Unknown plan (billing not set up) locks nothing.
+export const planAtLeast = (plan, needed) => !PLAN_ORDER.includes(plan) || PLAN_ORDER.indexOf(plan) >= PLAN_ORDER.indexOf(needed);

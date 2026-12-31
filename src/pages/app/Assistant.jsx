@@ -1,3 +1,6 @@
+import Upgrade from '../../components/app/Upgrade.jsx';
+import { usePlan } from '../../hooks/usePlan.js';
+import { planAtLeast } from '../../lib/billing.js';
 import { useEffect, useState } from 'react';
 import PageTitle from '../../components/app/PageTitle.jsx';
 import LoadState from '../../components/app/LoadState.jsx';
@@ -9,7 +12,7 @@ import { fetchInsights, askAi, isAiEnabled } from '../../services/intelligence.j
 import { useInsights } from '../../hooks/useInsights.js';
 import { answerQuestion, SUGGESTED_QUESTIONS } from '../../lib/insights.js';
 
-export default function Assistant() {
+function AssistantPage() {
   const { data, error, loading } = useInsights();
   const [input, setInput] = useState('');
   const [turns, setTurns] = useState([]);
@@ -104,4 +107,11 @@ export default function Assistant() {
       </LoadState>
     </>
   );
+}
+
+export default function Assistant() {
+  const { plan, loading } = usePlan();
+  if (loading) return <div className="skeleton" style={{ height: 160 }} />;
+  if (!planAtLeast(plan, 'business')) return <Upgrade plan="business" what="Business Q&A" />;
+  return <AssistantPage />;
 }

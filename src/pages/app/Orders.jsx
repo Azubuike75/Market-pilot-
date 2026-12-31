@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import PageTitle from '../../components/app/PageTitle.jsx';
 import LoadState from '../../components/app/LoadState.jsx';
 import OrderForm from '../../components/app/OrderForm.jsx';
@@ -20,9 +20,17 @@ const FILTERS = [
 
 export default function Orders() {
   const { data, loading, error, reload } = useWorkspaceContext();
-  const { hash } = useRouter();
+  const { hash, navigate } = useRouter();
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState('all');
+  // The "+" button on phones opens the form through #new.
+  useEffect(() => {
+    if (hash === '#new') setAdding(true);
+  }, [hash]);
+  const close = () => {
+    setAdding(false);
+    if (hash === '#new') navigate('/app/orders', { replace: true });
+  };
 
   const orders = data?.orders ?? [];
   const payments = data?.payments ?? [];
@@ -54,9 +62,9 @@ export default function Orders() {
           products={data?.products ?? []}
           branches={data?.branches ?? []}
           restricted={Boolean(data?.myBranch)}
-          onCancel={() => setAdding(false)}
+          onCancel={close}
           onDone={async () => {
-            setAdding(false);
+            close();
             await reload();
           }}
         />

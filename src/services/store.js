@@ -1,5 +1,6 @@
 // Store and rider calls. The public ones (get_store, place_store_order, rider_*) need no sign-in
 // and only ever return the fields the database functions choose to return.
+import { turnstileSiteKey, workerUrl } from '../data/site.js';
 import { supabase } from '../lib/supabase.js';
 
 const notConnected = { data: null, error: { code: 'not_connected', message: 'The backend is not connected.' } };
@@ -20,21 +21,29 @@ const done = ({ data, error }) => {
 
 export const getStore = async (slug) => (supabase ? done(await supabase.rpc('get_store', { p_slug: slug })) : notConnected);
 
-export const placeStoreOrder = async (slug, f, items) =>
-  supabase
-    ? done(
-        await supabase.rpc('place_store_order', {
-          p_slug: slug,
-          p_name: f.name,
-          p_phone: f.phone,
-          p_address: f.address,
-          p_state: f.state || '',
-          p_city: f.city || '',
-          p_note: f.note || '',
-          p_items: items.map((i) => ({ product_id: i.id, qty: i.qty })),
-        }),
-      )
-    : notConnected;
+export const captchaOn = Boolean(workerUrl && turnstileSiteKey);
+
+export async function placeStoreOrder(slug, f, items, token) {
+  if (!supabase) return notConnected;
+  const order = {
+    p_slug: slug,
+    p_name: f.name,
+    p_phone: f.phone,
+    p_address: f.address,
+    p_state: f.state || '',
+    p_city: f.city || '',
+    p_note: f.note || '',
+    p_items: items.map((i) => ({ product_id: i.id, qty: i.qty })),
+  };
+  if (!captchaOn) return done(await supabase.rpc('place_store_order', order));
+  try {
+    const res = await fetch(`${workerUrl}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, order }) });
+    const body = await res.json();
+    return done(res.ok ? { data: body, error: null } : { data: null, error: body });
+  } catch {
+    return { data: null, error: { message: 'Could not send your order. Check your network and try again.' } };
+  }
+}
 
 export const riderView = async (token) => (supabase ? done(await supabase.rpc('rider_view', { p_token: token })) : notConnected);
 

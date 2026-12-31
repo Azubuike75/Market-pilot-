@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import { useAuth } from '../../lib/auth.jsx';
 import { BASE, useRouter } from '../../lib/router.jsx';
+import { workerUrl } from '../../data/site.js';
 import { bankReady, slugProblem, slugify, storeUrl } from '../../lib/store.js';
 import TeamSection from '../../components/app/TeamSection.jsx';
 import BranchesSection from '../../components/app/BranchesSection.jsx';
@@ -69,6 +70,8 @@ export default function Settings() {
 
   const setS = (k) => (e) => setSt((v) => ({ ...v, [k]: e.target.value }));
   const link = st.store_slug ? storeUrl(st.store_slug, window.location.origin, BASE) : '';
+  // The Worker address gives WhatsApp the shop's own name and banner.
+  const share = link && workerUrl ? `${workerUrl}/s/${st.store_slug}` : link;
 
   const saveStore = async (e) => {
     e.preventDefault();
@@ -110,11 +113,11 @@ export default function Settings() {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(share);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt('Copy this link', link);
+      window.prompt('Copy this link', share);
     }
   };
 
@@ -153,6 +156,7 @@ export default function Settings() {
           <div className="rowcard__actions">
             <Button type="submit" disabled={stBusy}>{stBusy ? 'Saving…' : 'Save store'}</Button>
             {link && data?.business?.store_enabled && <Button variant="secondary" onClick={copyLink}>{copied ? 'Copied' : 'Copy store link'}</Button>}
+            {link && data?.business?.store_enabled && <a className="btn btn--secondary" href={`https://wa.me/?text=${encodeURIComponent(`Order from my shop: ${share}`)}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>}
             {link && data?.business?.store_enabled && <a className="linkbtn" href={link} target="_blank" rel="noreferrer">Open store</a>}
           </div>
         </form>}

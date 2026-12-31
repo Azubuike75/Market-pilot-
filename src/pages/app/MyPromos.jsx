@@ -1,5 +1,6 @@
 // Owners post adverts here. Platform admins also approve adverts and post news.
 import { useCallback, useEffect, useState } from 'react';
+import { newsQueue, reviewNews, submitNews } from '../../services/news.js';
 import PageTitle from '../../components/app/PageTitle.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Field from '../../components/ui/Field.jsx';
@@ -22,6 +23,8 @@ export default function MyPromos() {
   const [news, setNews] = useState({ title: '', body: '' });
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [post, setPost] = useState({ group: '', title: '', body: '' });
+  const [waiting, setWaiting] = useState([]);
   const [free, setFree] = useState(0);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -31,7 +34,10 @@ export default function MyPromos() {
     if (own.error) setMessage(own.error.message);
     setMine(own.data ?? []);
     setAdmin(Boolean(adm.data));
-    if (adm.data) setQueue((await adminPromos()).data ?? []);
+    if (adm.data) {
+      setQueue((await adminPromos()).data ?? []);
+      setWaiting((await newsQueue()).data ?? []);
+    }
   }, []);
   useEffect(() => {
     // Back from Paystack: confirm the payment first, then show the adverts.
@@ -85,6 +91,11 @@ export default function MyPromos() {
     if (await run(adminPostNews(news.title, news.body), 'News posted.')) setNews({ title: '', body: '' });
   };
 
+  const sendNews = async (e) => {
+    e.preventDefault();
+    if (await run(submitNews(post), 'Sent. It appears after approval.')) setPost({ group: '', title: '', body: '' });
+  };
+
   return (
     <>
       <PageTitle title="Promos" subtitle="Advertise your products. Adverts are checked first and stay up for 30 days. Featured adverts show at the top for 7 days." />
@@ -125,6 +136,14 @@ export default function MyPromos() {
         ))}
       </ul>
 
+      <form className="card panel formgrid" onSubmit={sendNews} noValidate>
+        <h2 style={{ fontSize: '1.1rem' }}>Share news or an update</h2>
+        <Field id="post-group" label="Group name" value={post.group} onChange={(e) => setPost((p) => ({ ...p, group: e.target.value }))} maxLength={60} optional />
+        <Field id="post-title" label="Headline" value={post.title} onChange={(e) => setPost((p) => ({ ...p, title: e.target.value }))} maxLength={80} />
+        <Field id="post-body" label="Message" value={post.body} onChange={(e) => setPost((p) => ({ ...p, body: e.target.value }))} maxLength={1000} />
+        <div><Button type="submit" disabled={busy}>Send for approval</Button></div>
+      </form>
+
       {admin && (
         <>
           <h2 className="shopsec">To review ({queue.length})</h2>
@@ -140,6 +159,20 @@ export default function MyPromos() {
                 <div className="actions">
                   <Button onClick={() => run(adminReview(a.id, true))} disabled={busy}>{a.status === 'approved' ? 'Keep' : 'Approve'}</Button>
                   <Button variant="secondary" onClick={() => run(adminReview(a.id, false, window.prompt('Reason (optional)') || ''))} disabled={busy}>Reject</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <h2 className="shopsec">News to review ({waiting.length})</h2>
+          <ul className="rows">
+            {waiting.map((n) => (
+              <li key={n.id} className="card panel">
+                <strong>{n.title}</strong>
+                <span className="rowcard__sub">{n.author}</span>
+                <p style={{ whiteSpace: 'pre-line' }}>{n.body}</p>
+                <div className="actions">
+                  <Button onClick={() => run(reviewNews(n.id, true))} disabled={busy}>Approve</Button>
+                  <Button variant="secondary" onClick={() => run(reviewNews(n.id, false))} disabled={busy}>Reject</Button>
                 </div>
               </li>
             ))}

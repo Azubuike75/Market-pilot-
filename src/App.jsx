@@ -1,42 +1,66 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Router, useRouter } from './lib/router.jsx';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { usePageMeta } from './hooks/usePageMeta.js';
 import Layout from './components/layout/Layout.jsx';
 import AppShell from './components/app/AppShell.jsx';
 import Home from './pages/Home.jsx';
-import Features from './pages/Features.jsx';
-import Pricing from './pages/Pricing.jsx';
-import About from './pages/About.jsx';
-import Login from './pages/Login.jsx';
-import Signup from './pages/Signup.jsx';
-import ForgotPassword from './pages/ForgotPassword.jsx';
-import ResetPassword from './pages/ResetPassword.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import SetupNeeded from './pages/SetupNeeded.jsx';
-import NotFound from './pages/NotFound.jsx';
-import AppHome from './pages/app/AppHome.jsx';
-import Orders from './pages/app/Orders.jsx';
-import Products from './pages/app/Products.jsx';
-import Payments from './pages/app/Payments.jsx';
-import Settings from './pages/app/Settings.jsx';
-import Insights from './pages/app/Insights.jsx';
-import Assistant from './pages/app/Assistant.jsx';
-import Deliveries from './pages/app/Deliveries.jsx';
-import Track from './pages/Track.jsx';
-import Store from './pages/Store.jsx';
-import Rider from './pages/Rider.jsx';
-import Market from './pages/Market.jsx';
-import Privacy from './pages/Privacy.jsx';
-import Terms from './pages/Terms.jsx';
-import Refunds from './pages/Refunds.jsx';
-import Contact from './pages/Contact.jsx';
-import Billing from './pages/app/Billing.jsx';
-import Activity from './pages/app/Activity.jsx';
-import Branches from './pages/app/Branches.jsx';
-import Customers from './pages/app/Customers.jsx';
-import Promos from './pages/Promos.jsx';
-import MyPromos from './pages/app/MyPromos.jsx';
+// Each page downloads only when opened. After a new deploy an old file may be gone,
+// so reload once to pick up the new one.
+const page = (load) =>
+  lazy(() =>
+    load().then(
+      (m) => {
+        try { sessionStorage.removeItem('mp-reload'); } catch { /* ignore */ }
+        return m;
+      },
+      (error) => {
+        try {
+          if (!sessionStorage.getItem('mp-reload')) {
+            sessionStorage.setItem('mp-reload', '1');
+            window.location.reload();
+            return new Promise(() => {});
+          }
+        } catch { /* storage blocked: show the error */ }
+        throw error;
+      },
+    ),
+  );
+
+const loading = <div className="splash"><div className="skeleton" style={{ width: 220, height: 16 }} /></div>;
+
+const Features = page(() => import('./pages/Features.jsx'));
+const Pricing = page(() => import('./pages/Pricing.jsx'));
+const About = page(() => import('./pages/About.jsx'));
+const Login = page(() => import('./pages/Login.jsx'));
+const Signup = page(() => import('./pages/Signup.jsx'));
+const ForgotPassword = page(() => import('./pages/ForgotPassword.jsx'));
+const ResetPassword = page(() => import('./pages/ResetPassword.jsx'));
+const Dashboard = page(() => import('./pages/Dashboard.jsx'));
+const SetupNeeded = page(() => import('./pages/SetupNeeded.jsx'));
+const NotFound = page(() => import('./pages/NotFound.jsx'));
+const AppHome = page(() => import('./pages/app/AppHome.jsx'));
+const Orders = page(() => import('./pages/app/Orders.jsx'));
+const Products = page(() => import('./pages/app/Products.jsx'));
+const Payments = page(() => import('./pages/app/Payments.jsx'));
+const Settings = page(() => import('./pages/app/Settings.jsx'));
+const Insights = page(() => import('./pages/app/Insights.jsx'));
+const Assistant = page(() => import('./pages/app/Assistant.jsx'));
+const Deliveries = page(() => import('./pages/app/Deliveries.jsx'));
+const Track = page(() => import('./pages/Track.jsx'));
+const Store = page(() => import('./pages/Store.jsx'));
+const Rider = page(() => import('./pages/Rider.jsx'));
+const Market = page(() => import('./pages/Market.jsx'));
+const Privacy = page(() => import('./pages/Privacy.jsx'));
+const Terms = page(() => import('./pages/Terms.jsx'));
+const Refunds = page(() => import('./pages/Refunds.jsx'));
+const Contact = page(() => import('./pages/Contact.jsx'));
+const Billing = page(() => import('./pages/app/Billing.jsx'));
+const Activity = page(() => import('./pages/app/Activity.jsx'));
+const Branches = page(() => import('./pages/app/Branches.jsx'));
+const Customers = page(() => import('./pages/app/Customers.jsx'));
+const Promos = page(() => import('./pages/Promos.jsx'));
+const MyPromos = page(() => import('./pages/app/MyPromos.jsx'));
 
 // layout: 'site' (default) = navbar + footer, 'bare' = page draws its own chrome,
 // 'app' = signed-in area; requires a session.
@@ -88,7 +112,7 @@ function Shell() {
   const match = routes.find((r) => r.path === path);
   const Page = match ? match.component : NotFound;
 
-  if (match?.layout === 'bare') return <Page />;
+  if (match?.layout === 'bare') return <Suspense fallback={loading}><Page /></Suspense>;
 
   if (match?.layout === 'app') {
     if (!configured) {
@@ -102,14 +126,14 @@ function Shell() {
     if (!session) return <Redirect to={`/login?next=${encodeURIComponent(path)}`} />;
     return (
       <AppShell>
-        <Page />
+        <Suspense fallback={loading}><Page /></Suspense>
       </AppShell>
     );
   }
 
   return (
     <Layout>
-      <Page />
+      <Suspense fallback={loading}><Page /></Suspense>
     </Layout>
   );
 }

@@ -16,6 +16,7 @@ export function startSteps(data) {
   return [
     { id: 'profile', label: 'Add your business phone and address (printed on waybills)', to: '/app/settings', done: Boolean(data.business?.phone && data.business?.address) },
     { id: 'product', label: 'Add your first product', to: '/app/products', done: data.products.length > 0 },
+    { id: 'store', label: 'Open your online store and share the link', to: '/app/settings', done: Boolean(data.business?.store_enabled && data.business?.store_slug) },
     { id: 'order', label: 'Record your first order', to: '/app/orders', done: data.orders.length > 0 },
     { id: 'payment', label: 'Record a payment on an order', to: '/app/payments', done: data.payments.length > 0 },
   ];

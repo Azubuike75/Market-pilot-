@@ -10,7 +10,10 @@ import { NIGERIA_STATES } from '../lib/delivery.js';
 import { formatNaira } from '../lib/format.js';
 import Thumb from '../components/ui/Thumb.jsx';
 import { bankReady, cartCount, cartLines, cartTotal, categoriesIn, filterProducts, hotProducts, maxQty, setQty, validateCheckout } from '../lib/store.js';
-import { getStore, placeStoreOrder } from '../services/store.js';
+import { paidLink } from '../lib/promos.js';
+import Turnstile from '../components/ui/Turnstile.jsx';
+import { turnstileSiteKey } from '../data/site.js';
+import { captchaOn, getStore, placeStoreOrder } from '../services/store.js';
 import { notifySeller } from '../services/team.js';
 import { isSupabaseConfigured } from '../lib/supabase.js';
 
@@ -26,6 +29,17 @@ export default function Store() {
   const [placed, setPlaced] = useState(null);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [token, setToken] = useState('');
+  const [attempt, setAttempt] = useState(0); // each token works once
+  const copy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      window.prompt('Copy this number', text);
+    }
+  };
 
   useEffect(() => {
     let live = true;
@@ -55,9 +69,15 @@ export default function Store() {
     const found = validateCheckout(form);
     setErrors(found);
     if (Object.keys(found).length || !lines.length) return;
+    if (captchaOn && !token) {
+      setProblem('Wait for the security check, then send again.');
+      return;
+    }
     setBusy(true);
     setProblem('');
-    const { data, error: err } = await placeStoreOrder(slug, form, lines.map((l) => ({ id: l.product.id, qty: l.qty })));
+    const { data, error: err } = await placeStoreOrder(slug, form, lines.map((l) => ({ id: l.product.id, qty: l.qty })), token);
+    setToken('');
+    setAttempt((n) => n + 1);
     setBusy(false);
     if (err) setProblem(err.message);
     else {
@@ -94,7 +114,11 @@ export default function Store() {
                 <li><span>Account name</span><strong>{placed.bank_account_name}</strong></li>
                 <li><span>Account number</span><strong className="mono">{placed.bank_account_no}</strong></li>
               </ul>
-              <p className="rowcard__sub">Use {placed.order_ref} as the transfer reference, then tell {placed.business} you have paid. The money goes straight to the seller.</p>
+              <div className="actions">
+                <Button variant="secondary" onClick={() => copy(placed.bank_account_no)}>{copied ? 'Copied' : 'Copy account number'}</Button>
+                {paidLink(placed) && <a className="btn btn--primary" href={paidLink(placed)} target="_blank" rel="noopener noreferrer">I’ve paid, send on WhatsApp</a>}
+              </div>
+              <p className="rowcard__sub">Use {placed.order_ref} as the transfer reference, then send {placed.business} your receipt. The money goes straight to the seller.</p>
             </>
           ) : (
             <Notice>{placed.business} will contact you with payment details{placed.phone ? ` (${placed.phone})` : ''}.</Notice>
@@ -186,6 +210,7 @@ export default function Store() {
               </Select>
               <Field id="st-city" label="City or town" value={form.city} onChange={set('city')} optional />
               <Field id="st-note" label="Note for the seller" value={form.note} onChange={set('note')} optional />
+              {captchaOn && <Turnstile key={attempt} siteKey={turnstileSiteKey} onToken={setToken} />}
               {problem && <Notice tone="warning" role="alert">{problem}</Notice>}
               <div><Button type="submit" disabled={busy}>{busy ? 'Sending…' : `Send order · ${formatNaira(total)}`}</Button></div>
               <p className="rowcard__sub">You pay the seller directly by bank transfer after sending the order.</p>

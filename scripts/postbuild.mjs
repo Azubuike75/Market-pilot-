@@ -2,7 +2,7 @@
 //   - dist/<route>/index.html for every page, with its own <title>, description and canonical URL
 //     (so GitHub Pages and other static hosts serve real files at clean URLs)
 //   - dist/404.html (the app shows its own "page not found" screen)
-//   - robots.txt, and sitemap.xml when SITE_URL is set
+//   - robots.txt and sitemap.xml (SITE_URL, or the live address by default)
 //
 // Usage: node scripts/postbuild.mjs dist
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -10,7 +10,8 @@ import path from 'node:path';
 import { routeMeta } from '../src/data/routeMeta.js';
 
 const outDir = path.resolve(process.argv[2] || 'dist');
-const siteUrl = (process.env.SITE_URL || '').replace(/\/+$/, '');
+// Falls back to the live address so sitemap.xml and canonical links are always written.
+const siteUrl = (process.env.SITE_URL || 'https://market-pilot.myth-e07.workers.dev').replace(/\/+$/, '');
 const base = (process.env.VITE_BASE || '/').replace(/\/+$/, '');
 
 const template = await readFile(path.join(outDir, 'index.html'), 'utf8');
@@ -51,15 +52,16 @@ await writeFile(
 const sitemapRoutes = routeMeta.filter((m) => !m.noindex);
 await writeFile(
   path.join(outDir, 'robots.txt'),
-  `User-agent: *\nAllow: /\n${siteUrl ? `Sitemap: ${siteUrl}${base}/sitemap.xml\n` : ''}`,
+  `User-agent: *\nAllow: /\nDisallow: /app/\n\nSitemap: ${siteUrl}${base}/sitemap.xml\n`,
 );
-if (siteUrl) {
+{
+  const today = new Date().toISOString().slice(0, 10);
   const urls = sitemapRoutes
-    .map((m) => `  <url><loc>${siteUrl}${base}${m.path === '/' ? '/' : `${m.path}/`}</loc></url>`)
+    .map((m) => `  <url><loc>${siteUrl}${base}${m.path === '/' ? '/' : `${m.path}/`}</loc><lastmod>${today}</lastmod></url>`)
     .join('\n');
   await writeFile(
     path.join(outDir, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
   );
 }
-console.log(`postbuild: wrote ${routeMeta.length} route pages, 404.html, robots.txt${siteUrl ? ', sitemap.xml' : ''}`);
+console.log(`postbuild: wrote ${routeMeta.length} route pages, 404.html, robots.txt, sitemap.xml`);

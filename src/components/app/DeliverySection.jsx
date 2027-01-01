@@ -6,14 +6,15 @@ import Select from '../ui/Select.jsx';
 import Notice from '../ui/Notice.jsx';
 import { BASE } from '../../lib/router.jsx';
 import { formatDate, formatNaira, orderRef } from '../../lib/format.js';
-import { DELIVERY_METHODS,
+import { DELIVERY_METHODS, PAY_STATE_LABEL, PAY_STATE_TONE, bookingLabel, bookingTone, courierBalance, courierPayState, courierPaidAmount,
   DELIVERY_STATUSES, NIGERIA_STATES, deliveryFinancials, statusLabel, statusTone, timelineFromLog,
   toForm, toPayload, trackingUrl, validateDelivery,
 } from '../../lib/delivery.js';
 import { notifyTracking } from '../../services/team.js';
-import { confirmDelivery, saveDelivery, setDeliveryStatus, updateDeliveryMoney } from '../../services/delivery.js';
+import { attachCourierWaybill, confirmDelivery, courierWaybillUrl, recordBooking, recordCourierPayment, saveDelivery, setDeliveryStatus, updateDeliveryMoney } from '../../services/delivery.js';
 import { downloadWaybill, printWaybill } from '../../lib/waybillPdf.js';
 import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
+import CourierQuotes from './CourierQuotes.jsx';
 import { riderUrl } from '../../lib/store.js';
 import { resetRiderLink } from '../../services/store.js';
 
@@ -31,10 +32,14 @@ export default function DeliverySection({ order, delivery, business, items, onCh
   const [busy, setBusy] = useState(false);
   const [rider, setRider] = useState('');
   const [copied, setCopied] = useState(false);
+  const [paid, setPaid] = useState('');
+  const [bookRef, setBookRef] = useState('');
 
   useEffect(() => {
     setForm(toForm(delivery, order));
     setRider(delivery?.rider_cost === null || delivery?.rider_cost === undefined ? '' : String(Number(delivery.rider_cost)));
+    setPaid(delivery ? String(courierPaidAmount(delivery)) : '');
+    setBookRef(delivery?.booking_ref || delivery?.tracking_number || '');
   }, [delivery?.id, delivery?.updated_at]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -55,7 +60,7 @@ export default function DeliverySection({ order, delivery, business, items, onCh
     const found = validateDelivery(form);
     setErrors(found);
     if (Object.keys(found).length) return;
-    const res = await run(saveDelivery(order.id, delivery?.id, toPayload(form)));
+    const res = await run(saveDelivery(order.id, delivery?.id, toPayload(form, delivery)));
     if (!res.error) setEditing(false);
   };
 
@@ -73,6 +78,27 @@ export default function DeliverySection({ order, delivery, business, items, onCh
       return;
     }
     await run(updateDeliveryMoney(delivery.id, { rider_cost: value }));
+  };
+
+  const savePaid = async (value) => {
+    const raw = String(value).trim().replace(/,/g, '');
+    const n = raw === '' ? 0 : Number(raw);
+    if (!Number.isFinite(n) || n < 0) return setMessage('Enter what you have paid the courier so far, 0 or more.');
+    if (n > Number(delivery.rider_cost || 0)) return setMessage('That is more than the courier cost. Change the cost first if it went up.');
+    await run(recordCourierPayment(delivery.id, n));
+  };
+
+  const book = (booked) => run(recordBooking(delivery.id, { booking_ref: bookRef.trim(), booked }));
+
+  const attach = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) await run(attachCourierWaybill(business.id, delivery.id, file));
+  };
+  const openFile = async () => {
+    const res = await courierWaybillUrl(delivery.waybill_file);
+    if (res.error) setMessage(res.error.message);
+    else window.open(res.data, '_blank', 'noopener');
   };
 
   const waybillData = () => ({
@@ -149,7 +175,12 @@ export default function DeliverySection({ order, delivery, business, items, onCh
       <Field id={id('courier')} label="Delivery company or rider" value={form.courier_name} onChange={set('courier_name')} list={id('known')} optional />
       <datalist id={id('known')}>{known.map((n) => <option key={n} value={n} />)}</datalist>
       <Field id={id('rider')} label="What you pay the rider or company (₦)" inputMode="decimal" value={form.rider_cost} onChange={set('rider_cost')} error={errors.rider_cost} hint="Your delivery expense. Enter it here, not under Expenses." optional />
+      <Field id={id('ccontact')} label="Courier’s phone or contact" inputMode="tel" value={form.courier_phone} onChange={set('courier_phone')} optional />
+      <Field id={id('driver')} label="Rider or driver’s name" value={form.driver_name} onChange={set('driver_name')} optional />
+      <Field id={id('dphone')} label="Rider or driver’s phone" inputMode="tel" value={form.driver_phone} onChange={set('driver_phone')} optional />
+      <Field id={id('pickup')} label="Pickup address" value={form.pickup_address} onChange={set('pickup_address')} hint={business?.address ? `Leave empty to use your shop address: ${business.address}` : 'Where the courier collects the parcel.'} optional />
       <Field id={id('track')} label="Tracking number" value={form.tracking_number} onChange={set('tracking_number')} optional />
+      <Field id={id('turl')} label="Courier’s tracking link" inputMode="url" value={form.courier_tracking_url} onChange={set('courier_tracking_url')} error={errors.courier_tracking_url} hint="Paste the link the courier gave you, if any." optional />
       <Field id={id('exp')} label="Expected delivery date" type="date" value={form.expected_date} onChange={set('expected_date')} optional />
       <div className="field">
         <label htmlFor={id('ins')} className="field__label">Delivery instructions<span className="field__optional"> (optional)</span></label>
@@ -186,7 +217,13 @@ export default function DeliverySection({ order, delivery, business, items, onCh
             <li><span>Phone</span><a href={`tel:${delivery.recipient_phone}`}>{delivery.recipient_phone}</a></li>
             <li><span>Address</span><strong className="kv__right">{[delivery.address, delivery.city, delivery.state].filter(Boolean).join(', ')}</strong></li>
             {delivery.courier_name && <li><span>Delivered by</span><strong>{delivery.courier_name}</strong></li>}
+            {delivery.courier_phone && <li><span>Courier contact</span><a href={`tel:${delivery.courier_phone}`}>{delivery.courier_phone}</a></li>}
+            {delivery.driver_name && <li><span>Rider or driver</span><strong>{delivery.driver_name}</strong></li>}
+            {delivery.driver_phone && <li><span>Driver phone</span><a href={`tel:${delivery.driver_phone}`}>{delivery.driver_phone}</a></li>}
+            {(delivery.pickup_address || business?.address) && <li><span>Pickup</span><strong className="kv__right">{delivery.pickup_address || business.address}</strong></li>}
+            {delivery.booking_ref && <li><span>Booking reference</span><strong>{delivery.booking_ref}</strong></li>}
             {delivery.tracking_number && <li><span>Tracking number</span><strong>{delivery.tracking_number}</strong></li>}
+            {delivery.courier_tracking_url && /^https?:\/\//i.test(delivery.courier_tracking_url) && <li><span>Courier tracking</span><a href={delivery.courier_tracking_url} target="_blank" rel="noreferrer noopener">Open</a></li>}
             {delivery.expected_date && <li><span>Expected</span><strong>{formatDate(delivery.expected_date)}</strong></li>}
             {delivery.instructions && <li><span>Instructions</span><strong className="kv__right">{delivery.instructions}</strong></li>}
             {confirmed && <li><span>Waybill number</span><strong className="mono">{delivery.waybill_no}</strong></li>}
@@ -217,6 +254,31 @@ export default function DeliverySection({ order, delivery, business, items, onCh
                 <p className="delivery__note">Anyone with this link sees the status, city and your business name. Not the phone number, street address or prices.</p>
               </div>
 
+              <div>
+                <h4 className="order__h">Courier booking</h4>
+                <p className="delivery__note">You book the courier yourself, by phone or on their site. Then record it here. MarketPilot does not book or pay couriers for you.</p>
+                <div className="chips" role="list" aria-label="Three separate statuses">
+                  <span role="listitem"><Badge tone={bookingTone(delivery)}>{bookingLabel(delivery)}</Badge></span>
+                  <span role="listitem"><Badge tone={PAY_STATE_TONE[courierPayState(delivery)]}>{PAY_STATE_LABEL[courierPayState(delivery)]}</Badge></span>
+                  <span role="listitem"><Badge tone={statusTone(delivery.status)}>{statusLabel(delivery.status)}</Badge></span>
+                </div>
+                <div className="delivery__rider">
+                  <Field id={id('bref')} label="Booking reference" value={bookRef} onChange={(e) => setBookRef(e.target.value)} optional />
+                  {delivery.booked_at
+                    ? <Button variant="secondary" onClick={() => book(true)} disabled={busy}>Update reference</Button>
+                    : <Button onClick={() => book(true)} disabled={busy}>Record booking</Button>}
+                </div>
+                {delivery.booked_at && <p className="delivery__note">Booking recorded {formatDate(delivery.booked_at)}. <button type="button" className="linkbtn" disabled={busy} onClick={() => { if (window.confirm('Mark this as not booked?')) book(false); }}>Undo</button></p>}
+                <div className="rowcard__actions">
+                  <label className="btn btn--secondary btn--sm">
+                    {delivery.waybill_file ? 'Replace courier waybill' : 'Attach courier waybill'}
+                    <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={attach} disabled={busy} style={{ display: 'none' }} />
+                  </label>
+                  {delivery.waybill_file && <button type="button" className="linkbtn" onClick={openFile}>View attached waybill</button>}
+                </div>
+              </div>
+
+              <CourierQuotes order={order} delivery={delivery} business={business} />
               {delivery.rider_token && (
                 <div>
                   <h4 className="order__h">Rider link</h4>
@@ -237,11 +299,17 @@ export default function DeliverySection({ order, delivery, business, items, onCh
                   <li className="kv__total"><span>Total customer payment</span><strong>{formatNaira(fin.total_customer_payment)}</strong></li>
                   <li><span>Rider payment</span><strong>{fin.rider_cost === null ? 'Not entered' : formatNaira(fin.rider_cost)}</strong></li>
                   <li><span>Delivery margin</span><strong>{fin.delivery_margin === null ? 'Enter the rider payment' : formatNaira(fin.delivery_margin)}</strong></li>
+                  <li><span>Paid to courier so far</span><strong>{fin.rider_cost === null ? '—' : formatNaira(fin.courier_paid)}</strong></li>
+                  <li><span>Courier balance to pay</span><strong>{fin.courier_balance === null ? '—' : formatNaira(fin.courier_balance)}</strong></li>
                 </ul>
                 <p className="delivery__note">Product sales and product profit in Insights are not changed by delivery. Record the customer’s product payment under Payments as usual.</p>
                 <div className="formgrid delivery__money">
                   <label className="check"><input type="checkbox" checked={delivery.fee_collected} disabled={busy} onChange={(e) => run(updateDeliveryMoney(delivery.id, { fee_collected: e.target.checked }))} /> Delivery fee received from customer</label>
-                  <label className="check"><input type="checkbox" checked={delivery.rider_paid} disabled={busy} onChange={(e) => run(updateDeliveryMoney(delivery.id, { rider_paid: e.target.checked }))} /> Rider or company paid</label>
+                  <div className="delivery__rider">
+                    <Field id={id('paid')} label="Paid to courier so far (₦)" inputMode="decimal" value={paid} onChange={(e) => setPaid(e.target.value)} hint="Part payments are fine. Enter the total you have paid." />
+                    <Button variant="secondary" onClick={() => savePaid(paid)} disabled={busy}>Save</Button>
+                  </div>
+                  {courierBalance(delivery) > 0 && <Button variant="ghost" onClick={() => savePaid(delivery.rider_cost)} disabled={busy}>Mark fully paid</Button>}
                   <div className="delivery__rider">
                     <Field id={id('rider2')} label="Rider payment (₦)" inputMode="decimal" value={rider} onChange={(e) => setRider(e.target.value)} />
                     <Button variant="secondary" onClick={saveRider} disabled={busy}>Save</Button>

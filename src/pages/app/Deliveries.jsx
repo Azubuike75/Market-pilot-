@@ -6,7 +6,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import { Link } from '../../lib/router.jsx';
 import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 import { formatDate, formatNaira, orderRef } from '../../lib/format.js';
-import { DELIVERY_PERIODS, DELIVERY_METHODS, TRANSPORT_VIEWS, deliveryFinancials, methodLabel, periodRange, providerTotals, statusLabel, statusTone, summarizeDeliveries } from '../../lib/delivery.js';
+import { DELIVERY_PERIODS, DELIVERY_METHODS, PAY_STATE_LABEL, PAY_STATE_TONE, TRANSPORT_VIEWS, bookingLabel, bookingTone, courierBalance, courierPayState, deliveryFinancials, methodLabel, periodRange, providerTotals, statusLabel, statusTone, summarizeDeliveries } from '../../lib/delivery.js';
 
 export default function Deliveries() {
   const { data, loading, error } = useWorkspaceContext();
@@ -28,7 +28,7 @@ export default function Deliveries() {
 
   return (
     <>
-      <PageTitle title="Transport Centre" subtitle="Your riders, transport companies and couriers in one place. Courier booking is not connected yet." />
+      <PageTitle title="Transport Centre" subtitle="Your riders, transport companies and couriers in one place. You book the courier yourself, then record it here. Nothing is booked or paid for you." />
       <LoadState loading={loading} error={error}>
         {data?.deliveryError ? (
           <Notice tone="warning" title="Delivery is not set up yet">
@@ -49,9 +49,9 @@ export default function Deliveries() {
                 <p className="stat__hint">{formatNaira(sum.collected)} received · {formatNaira(sum.not_collected)} not yet</p>
               </article>
               <article className="stat">
-                <p className="stat__label">Rider payments</p>
+                <p className="stat__label">Courier costs</p>
                 <p className="stat__value">{formatNaira(sum.rider_cost)}</p>
-                <p className="stat__hint">{formatNaira(sum.rider_unpaid)} still to pay</p>
+                <p className="stat__hint">{formatNaira(sum.rider_paid)} paid · {formatNaira(sum.rider_unpaid)} still to pay</p>
               </article>
               <article className="stat">
                 <p className="stat__label">Delivery margin</p>
@@ -61,7 +61,7 @@ export default function Deliveries() {
               <article className="stat">
                 <p className="stat__label">Deliveries</p>
                 <p className="stat__value">{sum.count}</p>
-                <p className="stat__hint">{sum.failed_or_returned} failed or returned</p>
+                <p className="stat__hint">{sum.failed_or_returned} failed or returned{sum.unbooked > 0 ? ` · ${sum.unbooked} not booked yet` : ''}</p>
               </article>
             </div>
             <p className="delivery__note">Counted by the day each order was confirmed for delivery, in Lagos time. Cancelled orders are left out. These figures are separate from product sales and product profit in Insights.</p>
@@ -112,18 +112,25 @@ export default function Deliveries() {
                             </span>
                             <span className="order__sum">
                               <Badge tone={statusTone(d.status)}>{statusLabel(d.status)}</Badge>
+                              <Badge tone={bookingTone(d)}>{bookingLabel(d)}</Badge>
+                              <Badge tone={PAY_STATE_TONE[courierPayState(d)]}>{PAY_STATE_LABEL[courierPayState(d)]}</Badge>
                               <span className="rowcard__sub">{d.waybill_no || 'No waybill yet'}</span>
                             </span>
                           </div>
                           <span className="rowcard__sub">
-                            {[methodLabel(d.method), d.courier_name, d.tracking_number && `Ref ${d.tracking_number}`].filter(Boolean).join(' · ')}
+                            {[methodLabel(d.method), d.courier_name, d.courier_phone, d.driver_name && `Driver ${d.driver_name}`, d.driver_phone, d.booking_ref && `Booking ${d.booking_ref}`, d.tracking_number && `Tracking ${d.tracking_number}`].filter(Boolean).join(' · ')}
                           </span>
                           <span className="rowcard__sub">
-                            {fin.rider_cost === null ? 'Cost not entered' : `Cost ${formatNaira(fin.rider_cost)}${d.rider_paid ? ' (paid)' : ''} · margin ${formatNaira(fin.delivery_margin)}`}
+                            {fin.rider_cost === null ? 'Cost not entered' : `Cost ${formatNaira(fin.rider_cost)} · paid ${formatNaira(fin.courier_paid)} · owed ${formatNaira(courierBalance(d))} · margin ${formatNaira(fin.delivery_margin)}`}
                           </span>
+                          <span className="rowcard__sub">
+                            {['From ' + (d.pickup_address || 'shop address'), 'To ' + ([d.address, d.city, d.state].filter(Boolean).join(', '))].join(' → ')}
+                          </span>
+                          {(d.courier_tracking_url && /^https?:\/\//i.test(d.courier_tracking_url)) && <a className="linkbtn" href={d.courier_tracking_url} target="_blank" rel="noreferrer noopener">Courier tracking</a>}
+                          {d.waybill_file && <span className="rowcard__sub">Courier waybill attached</span>}
                           {(d.past_attempts ?? []).map((p) => (
                             <span key={p.replaced_at} className="rowcard__sub">
-                              Earlier attempt: {p.courier}{p.reference ? ` · Ref ${p.reference}` : ''}{p.cost != null ? ` · ${formatNaira(p.cost)} ${p.paid ? '(paid)' : '(not paid)'}` : ''}
+                              Earlier attempt: {p.courier}{p.reference ? ` · Ref ${p.reference}` : ''}{p.cost != null ? ` · ${formatNaira(p.cost)} ${p.paid_amount != null ? `(paid ${formatNaira(p.paid_amount)})` : p.paid ? '(paid)' : '(not paid)'}` : ''}
                             </span>
                           ))}
                           <div className="rowcard__side">

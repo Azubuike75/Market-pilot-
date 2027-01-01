@@ -10,11 +10,75 @@ const rpc = (env, key, name, body) =>
     body: JSON.stringify(body),
   });
 
+// Price quotes only: nothing here books or charges. A test or live key is the only difference.
+async function call(url, key, body) {
+  const res = await fetch(url, {
+    method: body ? 'POST' : 'GET',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  const out = await res.json().catch(() => null);
+  if (!res.ok || !out?.data) throw new Error(out?.message || `Request failed (${res.status})`);
+  return out.data;
+}
+
+async function shipbubble(key, q, email) {
+  const api = 'https://api.shipbubble.com/v1/shipping';
+  const code = async (p) =>
+    (await call(`${api}/address/validate`, key, { name: p.name, email, phone: p.phone, address: `${p.address}, ${p.city}, ${p.state}, Nigeria` })).address_code;
+  const [from, to, categories] = await Promise.all([code(q.from), code(q.to), call(`${api}/labels/categories`, key)]);
+  const category = categories.find((c) => /light|other|general/i.test(c.category)) || categories[0];
+  const data = await call(`${api}/fetch_rates`, key, {
+    sender_address_code: from,
+    reciever_address_code: to,
+    pickup_date: new Date(Date.now() + 25 * 3600000).toISOString().slice(0, 10), // tomorrow in Nigeria
+    category_id: category.category_id,
+    package_items: [{ name: 'Parcel', description: 'Goods', unit_weight: String(q.weight), unit_amount: String(q.value), quantity: '1' }],
+    package_dimension: { length: 20, width: 20, height: 10 },
+  });
+  return data.couriers.map((c) => ({ provider: 'Shipbubble', courier: c.courier_name, price: c.total, time: c.delivery_eta, dropoff: c.service_type === 'dropoff' }));
+}
+
+async function terminal(key, q) {
+  const api = key.startsWith('sk_live_') ? 'https://api.terminal.africa/v1' : 'https://sandbox.terminal.africa/v1';
+  const place = (p) => ({ city: p.city, state: p.state.startsWith('FCT') ? 'Abuja' : p.state, country: 'NG' });
+  const data = await call(`${api}/rates/shipment/quotes`, key, {
+    pickup_address: place(q.from),
+    delivery_address: place(q.to),
+    parcel: { description: 'Goods', weight_unit: 'kg', items: [{ name: 'Parcel', description: 'Goods', quantity: 1, value: q.value, weight: q.weight }] },
+    currency: 'NGN',
+  });
+  return data.map((c) => ({ provider: 'Terminal', courier: c.carrier_name, price: c.amount, time: c.delivery_time, dropoff: Boolean(c.dropoff_required) }));
+}
+
+async function quotes(request, env, json) {
+  const token = request.headers.get('authorization') || '';
+  const who = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_ANON_KEY, authorization: token } });
+  if (!token || !who.ok) return json({ message: 'Log in again to get prices.' }, 401);
+  const { email } = await who.json();
+  const q = await request.json().catch(() => null);
+  const full = (p) => p && ['name', 'phone', 'address', 'city', 'state'].every((k) => typeof p[k] === 'string' && p[k].trim() && p[k].length <= 200);
+  if (!q || !full(q.from) || !full(q.to) || !(q.weight > 0 && q.weight <= 100)) return json({ message: 'Fill in both addresses and a weight up to 100kg.' }, 400);
+  q.value = Number(q.value) > 0 ? Number(q.value) : 1000;
+
+  const providers = [
+    ['Shipbubble', env.SHIPBUBBLE_KEY, shipbubble],
+    ['Terminal', env.TERMINAL_KEY, terminal],
+  ].filter(([, key]) => key);
+  if (!providers.length) return json({ message: 'No courier is connected yet.' }, 503);
+  const results = await Promise.allSettled(providers.map(([, key, get]) => get(key.trim(), q, email)));
+  return json({
+    test: providers.some(([, key]) => /sandbox|test/.test(key)),
+    rates: results.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).sort((a, b) => a.price - b.price),
+    problems: results.flatMap((r, i) => (r.status === 'rejected' ? [`${providers[i][0]}: ${r.reason.message}`] : [])),
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const site = env.SITE_URL.replace(/\/+$/, '');
-    const cors = { 'access-control-allow-origin': new URL(site).origin, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST' };
+    const cors = { 'access-control-allow-origin': new URL(site).origin, 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'POST' };
     const json = (data, status = 200) => Response.json(data, { status, headers: cors });
 
     const shop = url.pathname.match(/^\/s\/([a-z0-9][a-z0-9-]{2,29})$/);
@@ -32,6 +96,11 @@ export default {
 <a href="${esc(to)}">Open the store</a><script>location.replace(${JSON.stringify(to)})</script>`,
         { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } },
       );
+    }
+
+    if (url.pathname === '/quotes') {
+      if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+      if (request.method === 'POST') return quotes(request, env, json);
     }
 
     if (url.pathname === '/order') {

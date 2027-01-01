@@ -43,8 +43,32 @@ export const TRANSPORT_VIEWS = [
   { id: 'moving', label: 'On the way', match: (d) => ['dispatched', 'in_transit'].includes(d.status) },
   { id: 'delivered', label: 'Delivered', match: (d) => d.status === 'delivered' },
   { id: 'problem', label: 'Failed or returned', match: (d) => ['failed', 'returned'].includes(d.status) },
-  { id: 'unpaid', label: 'Rider unpaid', match: (d) => d.status !== 'draft' && Number(d.rider_cost) > 0 && !d.rider_paid },
+  { id: 'unbooked', label: 'Not booked yet', match: (d) => d.status !== 'draft' && !d.booked_at && d.method !== 'own' && !['delivered', 'failed', 'returned'].includes(d.status) },
+  { id: 'unpaid', label: 'Courier unpaid', match: (d) => d.status !== 'draft' && courierBalance(d) > 0 },
 ];
+
+// Three separate facts, never merged: booking recorded, courier paid, delivery completed.
+//   Booking recorded  = the seller booked the courier directly and wrote it down here.
+//   Courier paid      = money the seller has paid to the courier so far (can be part paid).
+//   Delivery status   = where the parcel is (d.status).
+// MarketPilot books nothing and pays nothing. It only keeps the records.
+export const courierPaidAmount = (d) => {
+  const cost = Number(d?.rider_cost) || 0;
+  if (d?.rider_paid_amount !== null && d?.rider_paid_amount !== undefined) return Number(d.rider_paid_amount) || 0;
+  return d?.rider_paid ? cost : 0; // rows from before part payments
+};
+export const courierBalance = (d) => Math.max(0, (Number(d?.rider_cost) || 0) - courierPaidAmount(d));
+export function courierPayState(d) {
+  const cost = Number(d?.rider_cost) || 0;
+  if (cost <= 0) return 'none';
+  const paid = courierPaidAmount(d);
+  if (paid >= cost) return 'paid';
+  return paid > 0 ? 'part' : 'unpaid';
+}
+export const PAY_STATE_LABEL = { none: 'No courier cost', unpaid: 'Courier not paid', part: 'Courier part paid', paid: 'Courier paid' };
+export const PAY_STATE_TONE = { none: 'neutral', unpaid: 'amber', part: 'amber', paid: 'green' };
+export const bookingLabel = (d) => (d?.booked_at ? 'Booking recorded' : 'Not booked yet');
+export const bookingTone = (d) => (d?.booked_at ? 'green' : 'neutral');
 
 export const NIGERIA_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta',
@@ -58,6 +82,9 @@ const num = (v) => {
   const n = Number(String(v).replace(/,/g, ''));
   return Number.isFinite(n) ? n : NaN;
 };
+
+const BOOKING_KEYS = ['booking_ref', 'courier_phone', 'driver_name', 'driver_phone', 'pickup_address', 'courier_tracking_url'];
+const blankBooking = Object.fromEntries(BOOKING_KEYS.map((k) => [k, '']));
 
 // A form starts from the order's customer details, or from the saved delivery.
 export function blankDelivery(order) {
@@ -74,6 +101,7 @@ export function blankDelivery(order) {
     tracking_number: '',
     expected_date: '',
     instructions: '',
+    ...blankBooking,
   };
 }
 
@@ -92,6 +120,7 @@ export function toForm(delivery, order) {
     tracking_number: delivery.tracking_number || '',
     expected_date: delivery.expected_date || '',
     instructions: delivery.instructions || '',
+    ...Object.fromEntries(BOOKING_KEYS.map((k) => [k, delivery[k] || ''])),
   };
 }
 
@@ -106,12 +135,22 @@ export function validateDelivery(form) {
   if (Number.isNaN(fee) || (fee !== null && fee < 0)) e.delivery_fee = 'Enter an amount of 0 or more.';
   const rider = num(form.rider_cost);
   if (Number.isNaN(rider) || (rider !== null && rider < 0)) e.rider_cost = 'Enter an amount of 0 or more.';
+  const link = (form.courier_tracking_url || '').trim();
+  if (link && !/^https?:\/\/\S+$/i.test(link)) e.courier_tracking_url = 'Start the link with http:// or https://';
   return e;
 }
 
-export function toPayload(form) {
+// Booking fields are sent only when filled in, or when the delivery already has them,
+// so saving still works before phase 13 is run.
+export function toPayload(form, existing) {
   const rider = num(form.rider_cost);
+  const booking = {};
+  for (const k of BOOKING_KEYS) {
+    const v = String(form[k] ?? '').trim();
+    if (v || (existing && k in existing)) booking[k] = v;
+  }
   return {
+    ...booking,
     recipient_name: form.recipient_name.trim(),
     recipient_phone: form.recipient_phone.trim(),
     address: form.address.trim(),
@@ -141,6 +180,8 @@ export function deliveryFinancials(delivery, order) {
     delivery_margin: rider === null ? null : charge - rider,
     fee_collected: Boolean(delivery?.fee_collected),
     rider_paid: Boolean(delivery?.rider_paid),
+    courier_paid: courierPaidAmount(delivery),
+    courier_balance: rider === null ? null : courierBalance(delivery),
   };
 }
 
@@ -179,7 +220,9 @@ export function summarizeDeliveries(deliveries, orders, range = { start: -Infini
     collected: 0, // of which the customer has actually paid
     not_collected: 0,
     rider_cost: 0, // rider costs entered
-    rider_unpaid: 0, // rider costs entered but not yet paid out
+    rider_unpaid: 0, // still owed to couriers (cost minus what was paid, part payments counted)
+    rider_paid: 0, // paid to couriers so far
+    unbooked: 0, // confirmed, not delivered, courier chosen but no booking recorded
     margin: 0, // charge - rider cost, only for deliveries where rider cost is known
     margin_incomplete_count: 0, // deliveries with no rider cost entered yet
     failed_or_returned: 0,
@@ -200,9 +243,11 @@ export function summarizeDeliveries(deliveries, orders, range = { start: -Infini
     else {
       s.rider_cost += f.rider_cost;
       s.margin += f.delivery_margin;
-      if (!f.rider_paid) s.rider_unpaid += f.rider_cost;
+      s.rider_unpaid += f.courier_balance;
+      s.rider_paid += Math.min(f.courier_paid, f.rider_cost);
     }
     if (d.status === 'failed' || d.status === 'returned') s.failed_or_returned += 1;
+    if (!d.booked_at && d.method && d.method !== 'own' && !['delivered', 'failed', 'returned'].includes(d.status)) s.unbooked += 1;
     s.by_status[d.status] = (s.by_status[d.status] || 0) + 1;
   }
   return s;
@@ -228,19 +273,19 @@ export const trackingUrl = (token, origin = '', base = '') => `${origin}${base}/
 export function providerTotals(deliveries, orders) {
   const live = new Set(orders.filter((o) => o.status !== 'cancelled').map((o) => o.id));
   const map = new Map();
-  const add = (name, cost, paid) => {
+  const add = (name, cost, paidAmount) => {
     const key = String(name || '').trim().toLowerCase();
     if (!key) return;
     const p = map.get(key) ?? { name: name.trim(), jobs: 0, cost: 0, owed: 0 };
     p.jobs += 1;
     p.cost += Number(cost) || 0;
-    if (!paid) p.owed += Number(cost) || 0;
+    p.owed += Math.max(0, (Number(cost) || 0) - paidAmount);
     map.set(key, p);
   };
   for (const d of deliveries) {
     if (d.status === 'draft' || !live.has(d.order_id)) continue;
-    add(d.courier_name, d.rider_cost, d.rider_paid);
-    for (const a of d.past_attempts ?? []) add(a.courier, a.cost, a.paid);
+    add(d.courier_name, d.rider_cost, courierPaidAmount(d));
+    for (const a of d.past_attempts ?? []) add(a.courier, a.cost, a.paid_amount != null ? Number(a.paid_amount) || 0 : a.paid ? Number(a.cost) || 0 : 0);
   }
   return [...map.values()].sort((a, b) => b.owed - a.owed || b.jobs - a.jobs);
 }

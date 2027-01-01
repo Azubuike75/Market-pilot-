@@ -120,3 +120,6 @@ Supabase plans to retire the `anon` and `service_role` keys in early 2027. Move 
 
 Run `supabase/lock_money_edits.sql` once. Run it again if you ever re-run older SQL files.
 
+## Phase 12: Transport Centre
+
+Run `supabase/phase12_transport.sql` once, before uploading.

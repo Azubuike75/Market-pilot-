@@ -28,6 +28,24 @@ export const PROGRESS_STEPS = [
   { id: 'delivered', label: 'Delivered' },
 ];
 
+export const DELIVERY_METHODS = [
+  { id: 'own', label: 'My rider' },
+  { id: 'company', label: 'Transport company' },
+  { id: 'courier', label: 'Courier' },
+];
+export const methodLabel = (id) => DELIVERY_METHODS.find((m) => m.id === id)?.label ?? 'Method not set';
+
+// The views in the Transport Centre.
+export const TRANSPORT_VIEWS = [
+  { id: 'all', label: 'All', match: () => true },
+  { id: 'draft', label: 'Not confirmed', match: (d) => d.status === 'draft' },
+  { id: 'waiting', label: 'Waiting', match: (d) => ['awaiting_dispatch', 'ready_for_pickup'].includes(d.status) },
+  { id: 'moving', label: 'On the way', match: (d) => ['dispatched', 'in_transit'].includes(d.status) },
+  { id: 'delivered', label: 'Delivered', match: (d) => d.status === 'delivered' },
+  { id: 'problem', label: 'Failed or returned', match: (d) => ['failed', 'returned'].includes(d.status) },
+  { id: 'unpaid', label: 'Rider unpaid', match: (d) => d.status !== 'draft' && Number(d.rider_cost) > 0 && !d.rider_paid },
+];
+
 export const NIGERIA_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta',
   'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT (Abuja)', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina',
@@ -50,6 +68,7 @@ export function blankDelivery(order) {
     state: '',
     city: '',
     delivery_fee: '',
+    method: '',
     courier_name: '',
     rider_cost: '',
     tracking_number: '',
@@ -67,6 +86,7 @@ export function toForm(delivery, order) {
     state: delivery.state || '',
     city: delivery.city || '',
     delivery_fee: delivery.delivery_fee ? String(Number(delivery.delivery_fee)) : '',
+    method: delivery.method || '',
     courier_name: delivery.courier_name || '',
     rider_cost: delivery.rider_cost === null || delivery.rider_cost === undefined ? '' : String(Number(delivery.rider_cost)),
     tracking_number: delivery.tracking_number || '',
@@ -98,6 +118,8 @@ export function toPayload(form) {
     state: form.state.trim(),
     city: form.city.trim(),
     delivery_fee: num(form.delivery_fee) ?? 0,
+    // Left out when not chosen, so saving still works before phase 12 is run.
+    ...(form.method && { method: form.method }),
     courier_name: form.courier_name.trim(),
     rider_cost: rider,
     tracking_number: form.tracking_number.trim(),
@@ -201,3 +223,24 @@ export function timelineFromLog(log) {
 }
 
 export const trackingUrl = (token, origin = '', base = '') => `${origin}${base}/track?code=${token}`;
+
+// Jobs and money per rider or company, including earlier attempts. Biggest debt first.
+export function providerTotals(deliveries, orders) {
+  const live = new Set(orders.filter((o) => o.status !== 'cancelled').map((o) => o.id));
+  const map = new Map();
+  const add = (name, cost, paid) => {
+    const key = String(name || '').trim().toLowerCase();
+    if (!key) return;
+    const p = map.get(key) ?? { name: name.trim(), jobs: 0, cost: 0, owed: 0 };
+    p.jobs += 1;
+    p.cost += Number(cost) || 0;
+    if (!paid) p.owed += Number(cost) || 0;
+    map.set(key, p);
+  };
+  for (const d of deliveries) {
+    if (d.status === 'draft' || !live.has(d.order_id)) continue;
+    add(d.courier_name, d.rider_cost, d.rider_paid);
+    for (const a of d.past_attempts ?? []) add(a.courier, a.cost, a.paid);
+  }
+  return [...map.values()].sort((a, b) => b.owed - a.owed || b.jobs - a.jobs);
+}

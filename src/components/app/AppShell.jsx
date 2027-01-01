@@ -14,7 +14,7 @@ const nav = [
   { to: '/app/assistant', label: 'Business Q&A', icon: 'sparkles', hideRestricted: true },
   { to: '/app/orders', label: 'Orders', icon: 'orders' },
   { to: '/app/customers', label: 'Customers', icon: 'users' },
-  { to: '/app/deliveries', label: 'Deliveries', icon: 'truck' },
+  { to: '/app/deliveries', label: 'Transport', icon: 'truck' },
   { to: '/app/branches', label: 'Branches', icon: 'store', needsBranches: true },
   { to: '/app/products', label: 'Products', icon: 'inventory' },
   { to: '/app/payments', label: 'Payments', icon: 'payments' },

@@ -6,13 +6,14 @@ import Select from '../ui/Select.jsx';
 import Notice from '../ui/Notice.jsx';
 import { BASE } from '../../lib/router.jsx';
 import { formatDate, formatNaira, orderRef } from '../../lib/format.js';
-import {
+import { DELIVERY_METHODS,
   DELIVERY_STATUSES, NIGERIA_STATES, deliveryFinancials, statusLabel, statusTone, timelineFromLog,
   toForm, toPayload, trackingUrl, validateDelivery,
 } from '../../lib/delivery.js';
 import { notifyTracking } from '../../services/team.js';
 import { confirmDelivery, saveDelivery, setDeliveryStatus, updateDeliveryMoney } from '../../services/delivery.js';
 import { downloadWaybill, printWaybill } from '../../lib/waybillPdf.js';
+import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 import { riderUrl } from '../../lib/store.js';
 import { resetRiderLink } from '../../services/store.js';
 
@@ -20,6 +21,8 @@ const urlFor = (d) => trackingUrl(d.tracking_token, window.location.origin, BASE
 const riderLink = (d) => riderUrl(d.rider_token, window.location.origin, BASE);
 
 export default function DeliverySection({ order, delivery, business, items, onChanged, setupError }) {
+  const { data: workspace } = useWorkspaceContext();
+  const known = [...new Set((workspace?.deliveries ?? []).map((d) => d.courier_name).filter(Boolean))];
   const cancelled = order.status === 'cancelled';
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(() => toForm(delivery, order));
@@ -138,7 +141,13 @@ export default function DeliverySection({ order, delivery, business, items, onCh
       </Select>
       <Field id={id('city')} label="City or town" value={form.city} onChange={set('city')} />
       <Field id={id('fee')} label="Delivery fee charged to the customer (₦)" inputMode="decimal" value={form.delivery_fee} onChange={set('delivery_fee')} error={errors.delivery_fee} hint="Not part of the product price, so it never counts as product profit." optional />
-      <Field id={id('courier')} label="Delivery company or rider" value={form.courier_name} onChange={set('courier_name')} optional />
+      <div className="chips" role="group" aria-label="How it travels">
+        {DELIVERY_METHODS.map((m) => (
+          <button key={m.id} type="button" className={`chip ${form.method === m.id ? 'is-active' : ''}`.trim()} aria-pressed={form.method === m.id} onClick={() => set('method')({ target: { value: m.id } })}>{m.label}</button>
+        ))}
+      </div>
+      <Field id={id('courier')} label="Delivery company or rider" value={form.courier_name} onChange={set('courier_name')} list={id('known')} optional />
+      <datalist id={id('known')}>{known.map((n) => <option key={n} value={n} />)}</datalist>
       <Field id={id('rider')} label="What you pay the rider or company (₦)" inputMode="decimal" value={form.rider_cost} onChange={set('rider_cost')} error={errors.rider_cost} hint="Your delivery expense. Enter it here, not under Expenses." optional />
       <Field id={id('track')} label="Tracking number" value={form.tracking_number} onChange={set('tracking_number')} optional />
       <Field id={id('exp')} label="Expected delivery date" type="date" value={form.expected_date} onChange={set('expected_date')} optional />

@@ -1,9 +1,11 @@
 import { StrictMode } from 'react';
+import { captureRef } from './lib/referral.js';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles/index.css';
 import './lib/install.js';
 
+captureRef();
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

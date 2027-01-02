@@ -27,6 +27,38 @@ export function orderPayment(order, payments) {
   return { paid, balance, status };
 }
 
+// Do payments, balances and orders agree? Returns plain-language problems; an empty list means all agree.
+//   Order value = what customers agreed to pay for products (delivery is separate, see lib/delivery.js).
+//   Cash received = payments actually recorded. An order can be worth money you have not received yet.
+export function reconcileRecords({ orders, payments }) {
+  const issues = [];
+  const byId = new Map(orders.map((o) => [o.id, o]));
+  const paidBy = new Map();
+  for (const p of payments) {
+    const o = byId.get(p.order_id);
+    if (!o) {
+      issues.push({ kind: 'orphan_payment', message: `A payment of ${Number(p.amount)} is not linked to any order you can see.`, id: p.id });
+      continue;
+    }
+    paidBy.set(o.id, (paidBy.get(o.id) || 0) + Number(p.amount));
+  }
+  for (const o of orders) {
+    const paid = paidBy.get(o.id) || 0;
+    const total = Number(o.total);
+    if (o.status === 'cancelled') {
+      if (paid > 0) issues.push({ kind: 'paid_cancelled', order_id: o.id, paid, message: `Cancelled order ${orderRef(o.id)} still has ${paid} received. Refund it or record it.` });
+    } else if (paid > total) {
+      issues.push({ kind: 'overpaid', order_id: o.id, paid, message: `Order ${orderRef(o.id)} has ${paid} received but is only worth ${total}.` });
+    }
+  }
+  // The three numbers must agree: order value = cash received against live orders + balances still owed.
+  const live = orders.filter((o) => o.status !== 'cancelled');
+  const value = live.reduce((s, o) => s + Number(o.total), 0);
+  const received = live.reduce((s, o) => s + Math.min(paidBy.get(o.id) || 0, Number(o.total)), 0);
+  const owed = live.reduce((s, o) => s + orderPayment(o, payments).balance, 0);
+  return { issues, value, received, owed, balanced: Math.abs(value - received - owed) < 0.005 };
+}
+
 export function buildDashboard({ orders, products, payments, expenses, business }, now = new Date()) {
   const live = orders.filter((o) => o.status !== 'cancelled');
   const sales = (from, to) => live.reduce((s, o) => (inRange(o.created_at, from, to) ? s + Number(o.total) : s), 0);
@@ -68,6 +100,9 @@ export function buildDashboard({ orders, products, payments, expenses, business 
   const margin = (a, b) => live.filter((o) => inPeriod(o, a, b)).reduce((s, o) => s + Number(o.total) - Number(o.cost_total), 0);
   const spent = (a, b) => expenses.filter((e) => inRange(dateOnly(e.spent_on), a, b)).reduce((s, e) => s + Number(e.amount), 0);
 
+  const receivedIn = (a, b) => payments.reduce((t, p) => (inRange(p.paid_at, a, b) ? t + Number(p.amount) : t), 0);
+  const receivedNow = receivedIn(from, to);
+  const receivedPrev = receivedIn(prevFrom, from);
   const salesNow = sales(from, to);
   const salesPrev = sales(prevFrom, from);
   const ordersNow = live.filter((o) => inPeriod(o, from, to)).length;
@@ -114,7 +149,8 @@ export function buildDashboard({ orders, products, payments, expenses, business 
   return {
     business: business?.name || 'My business',
     stats: {
-      totalSales: { value: salesNow, delta: delta(salesNow, salesPrev) },
+      totalSales: { value: salesNow, delta: delta(salesNow, salesPrev) }, // order value, paid or not
+      cashReceived: { value: receivedNow, delta: delta(receivedNow, receivedPrev) },
       totalOrders: { value: ordersNow, delta: delta(ordersNow, ordersPrev) },
       inventory: { value: products.reduce((s, p) => s + p.stock, 0), products: products.length, delta: null },
       estimatedProfit: { value: profitNow, delta: delta(profitNow, profitPrev) },

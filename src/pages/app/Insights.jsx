@@ -89,7 +89,7 @@ export default function Insights() {
             {full ? (
               <>
                 <Chips label="Trend length" options={[['months', '12 months'], ['weeks', '8 weeks']]} value={span} onChange={setSpan} />
-                <TrendChart key={`s${span}`} rows={data[span]} field="sales" title="Sales trend" monthly={span === 'months'} />
+                <TrendChart key={`s${span}`} rows={data[span]} field="sales" title="Order value trend (paid or not)" monthly={span === 'months'} />
                 <TrendChart key={`p${span}`} rows={data[span]} field="net_profit" title="Net profit trend" monthly={span === 'months'} />
               </>
             ) : (

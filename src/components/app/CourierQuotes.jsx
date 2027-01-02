@@ -28,9 +28,8 @@ export default function CourierQuotes({ order, delivery, business }) {
         headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token}` },
         body: JSON.stringify({
           from: { name: business?.name || '', phone: f.phone, address: f.address, city: f.city, state: f.state },
-          to: { name: delivery.recipient_name, phone: delivery.recipient_phone, address: delivery.address, city: delivery.city, state: delivery.state },
+          delivery_id: delivery.id, // the Worker reads the destination and declared value from your own delivery and order
           weight: Number(f.weight),
-          value: Number(order.total),
         }),
       });
       setResult(await res.json());

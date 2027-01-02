@@ -1,5 +1,6 @@
 // One Cloudflare Worker: WhatsApp previews (/s/<store>) and CAPTCHA-checked store orders (POST /order).
 // Settings: SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY (secret), TURNSTILE_SECRET (secret).
+// Optional: SHIPBUBBLE_KEY, TERMINAL_KEY, QUOTE_DAILY_LIMIT (per seller, default 20), QUOTE_GLOBAL_LIMIT (all sellers, default 300).
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const rpc = (env, key, name, body) =>
@@ -55,23 +56,60 @@ async function quotes(request, env, json) {
   const token = request.headers.get('authorization') || '';
   const who = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_ANON_KEY, authorization: token } });
   if (!token || !who.ok) return json({ message: 'Log in again to get prices.' }, 401);
-  const { email } = await who.json();
-  const q = await request.json().catch(() => null);
+  const { email, id: userId } = await who.json();
+  const body = await request.json().catch(() => null);
   const full = (p) => p && ['name', 'phone', 'address', 'city', 'state'].every((k) => typeof p[k] === 'string' && p[k].trim() && p[k].length <= 200);
-  if (!q || !full(q.from) || !full(q.to) || !(q.weight > 0 && q.weight <= 100)) return json({ message: 'Fill in both addresses and a weight up to 100kg.' }, 400);
-  q.value = Number(q.value) > 0 ? Number(q.value) : 1000;
+  const weight = Number(body?.weight);
+  if (!body || !full(body.from) || !(weight > 0 && weight <= 100) || typeof body.delivery_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.delivery_id)) {
+    return json({ message: 'Fill in your pickup address and a weight up to 100kg.' }, 400);
+  }
+  // The destination and declared value come from the seller's own delivery and order, read with THEIR login.
+  // Row Level Security returns nothing for a delivery that is not theirs, so nobody can quote for someone else's business.
+  const asUser = { apikey: env.SUPABASE_ANON_KEY, authorization: token };
+  const mine = await fetch(`${env.SUPABASE_URL}/rest/v1/deliveries?id=eq.${body.delivery_id}&select=recipient_name,recipient_phone,address,city,state,order_id`, { headers: asUser }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const d = mine[0];
+  if (!d) return json({ message: 'That delivery was not found in your business.' }, 403);
+  const ord = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${d.order_id}&select=total`, { headers: asUser }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const q = {
+    from: body.from,
+    to: { name: d.recipient_name, phone: d.recipient_phone, address: d.address, city: d.city, state: d.state },
+    weight,
+    value: Number(ord[0]?.total) > 0 ? Number(ord[0].total) : 1000,
+  };
+  if (!full(q.to)) return json({ message: 'Add the customer’s name, phone, address, city and state to the delivery first.' }, 400);
 
   const providers = [
     ['Shipbubble', env.SHIPBUBBLE_KEY, shipbubble],
     ['Terminal', env.TERMINAL_KEY, terminal],
   ].filter(([, key]) => key);
   if (!providers.length) return json({ message: 'No courier is connected yet.' }, 503);
+
+  // Same route asked again within 30 minutes: answer from the cache. Free, and not counted against the seller.
+  // Everything that can change a price is in the key: full addresses, exact weight and exact declared value.
+  const norm = (p) => `${p.address}|${p.city}|${p.state}`.toLowerCase().replace(/\s+/g, ' ').trim();
+  const keyText = `${norm(q.from)}>${norm(q.to)}|${q.weight}|${q.value}|${providers.map(([n]) => n).join()}`;
+  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(keyText)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const cacheKey = new Request(`${env.SITE_URL.replace(/\/+$/, '')}/__quotes/${digest}`);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const hit = cache && (await cache.match(cacheKey));
+  if (hit) return json({ ...(await hit.json()), cached: true });
+
+  // Daily limits keep one seller from using up the accounts every seller shares.
+  const perSeller = Number(env.QUOTE_DAILY_LIMIT) || 20;
+  const overall = Number(env.QUOTE_GLOBAL_LIMIT) || 300;
+  const slot = await rpc(env, env.SUPABASE_SERVICE_KEY, 'take_quote_slot', { p_user: userId, p_user_limit: perSeller, p_global_limit: overall }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (slot === 'user_limit') return json({ message: `You have used your ${perSeller} price checks for today. Try again tomorrow, or ask the courier directly.` }, 429);
+  if (slot === 'global_limit') return json({ message: 'Price checks are very busy today. Try again tomorrow, or ask the courier directly.' }, 429);
+  if (slot !== 'ok') return json({ message: 'Price checks are not available right now. Ask the courier directly.' }, 503);
+
   const results = await Promise.allSettled(providers.map(([, key, get]) => get(key.trim(), q, email)));
-  return json({
+  const out = {
     test: providers.some(([, key]) => /sandbox|test/.test(key)),
     rates: results.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).sort((a, b) => a.price - b.price),
     problems: results.flatMap((r, i) => (r.status === 'rejected' ? [`${providers[i][0]}: ${r.reason.message}`] : [])),
-  });
+  };
+  if (cache && out.rates.length && !out.problems.length) await cache.put(cacheKey, Response.json(out, { headers: { 'cache-control': 'max-age=1800' } })).catch(() => {});
+  return json(out);
 }
 
 export default {

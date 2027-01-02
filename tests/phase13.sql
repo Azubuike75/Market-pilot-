@@ -44,3 +44,18 @@ begin
   assert (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname like 'delivery files%') = 3, 'three file policies';
 end $$;
 \echo PHASE13 OK
+
+-- phase 14: daily price-check limits
+do $$
+declare u uuid := gen_random_uuid(); v uuid := gen_random_uuid();
+begin
+  assert public.take_quote_slot(u, 2, 3) = 'ok', 'first';
+  assert public.take_quote_slot(u, 2, 3) = 'ok', 'second';
+  assert public.take_quote_slot(u, 2, 3) = 'user_limit', 'seller limit';
+  assert (select n from public.quote_usage where who = 'all' and day = (now() at time zone 'Africa/Lagos')::date) = 2, 'refused check gives back the shared slot';
+  assert public.take_quote_slot(v, 2, 3) = 'ok', 'other seller still served';
+  assert public.take_quote_slot(v, 2, 3) = 'global_limit', 'shared daily limit';
+  assert not has_function_privilege('authenticated', 'public.take_quote_slot(uuid,integer,integer)', 'execute'), 'sellers cannot call it';
+  assert has_function_privilege('service_role', 'public.take_quote_slot(uuid,integer,integer)', 'execute'), 'worker can';
+end $$;
+\echo PHASE14 OK

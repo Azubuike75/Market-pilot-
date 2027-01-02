@@ -16,7 +16,8 @@ function Delta({ value }) {
 export default function StatCards({ stats }) {
   const items = stats
     ? [
-        { icon: 'payments', label: 'Total sales', value: formatNaira(stats.totalSales.value), delta: stats.totalSales.delta, hint: 'Last 30 days' },
+        { icon: 'orders', label: 'Order value', value: formatNaira(stats.totalSales.value), delta: stats.totalSales.delta, hint: 'Last 30 days, paid or not' },
+        ...(stats.cashReceived ? [{ icon: 'payments', label: 'Cash received', value: formatNaira(stats.cashReceived.value), delta: stats.cashReceived.delta, hint: 'Payments recorded, last 30 days' }] : []),
         { icon: 'orders', label: 'Total orders', value: formatNumber(stats.totalOrders.value), delta: stats.totalOrders.delta, hint: 'Last 30 days' },
         { icon: 'inventory', label: 'Available inventory', value: `${formatNumber(stats.inventory.value)} units`, delta: stats.inventory.delta, hint: `${stats.inventory.products} products` },
         { icon: 'analytics', label: 'Estimated profit', value: formatNaira(stats.estimatedProfit.value), delta: stats.estimatedProfit.delta, hint: '30-day estimate' },
@@ -25,7 +26,7 @@ export default function StatCards({ stats }) {
 
   return (
     <div className="stats">
-      {(items || [0, 1, 2, 3]).map((item, i) =>
+      {(items || [0, 1, 2, 3, 4]).map((item, i) =>
         items ? (
           <article className="stat" key={item.label}>
             <div className="stat__top">

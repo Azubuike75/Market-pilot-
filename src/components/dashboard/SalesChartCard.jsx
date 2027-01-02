@@ -3,9 +3,9 @@ import SalesChart from './SalesChart.jsx';
 import { formatNaira } from '../../lib/format.js';
 
 const RANGES = [
-  { id: 'week', label: '7 days', title: 'Sales, last 7 days' },
-  { id: 'month', label: '30 days', title: 'Sales, last 30 days' },
-  { id: 'year', label: '12 months', title: 'Sales, last 12 months' },
+  { id: 'week', label: '7 days', title: 'Order value, last 7 days' },
+  { id: 'month', label: '30 days', title: 'Order value, last 30 days' },
+  { id: 'year', label: '12 months', title: 'Order value, last 12 months' },
 ];
 
 export default function SalesChartCard({ series, ranges = ['week', 'month', 'year'], initial = 'month', id, demo = false }) {

@@ -86,3 +86,68 @@ test('orders without delivery, timeline, tracking url', () => {
   assert.deepEqual(timelineFromLog(null), []);
   assert.equal(trackingUrl('abc', 'https://x.dev', ''), 'https://x.dev/track?code=abc');
 });
+
+// ---- Reconciliation: delivery money, order value and cash must agree ----
+import { reconcileRecords, buildDashboard } from '../src/lib/analytics.js';
+
+
+const OID = (n) => `00000000-0000-0000-0000-00000000000${n}`;
+const recOrders = [
+  { id: OID(1), total: 5000, cost_total: 3000, status: 'new', created_at: '2027-01-01T10:00:00Z', customer_name: 'A' },
+  { id: OID(2), total: 2000, cost_total: 1000, status: 'new', created_at: '2027-01-01T10:00:00Z', customer_name: 'B' },
+  { id: OID(3), total: 900, cost_total: 500, status: 'cancelled', created_at: '2027-01-01T10:00:00Z', customer_name: 'C' },
+];
+
+test('order value, cash received and owed always add up', () => {
+  const payments = [{ id: 'p1', order_id: OID(1), amount: 5000, paid_at: '2027-01-01T11:00:00Z' }, { id: 'p2', order_id: OID(2), amount: 500, paid_at: '2027-01-01T11:00:00Z' }];
+  const r = reconcileRecords({ orders: recOrders, payments });
+  assert.equal(r.value, 7000);
+  assert.equal(r.received, 5500);
+  assert.equal(r.owed, 1500);
+  assert.equal(r.balanced, true);
+  assert.equal(r.issues.length, 0);
+});
+
+test('reconciliation flags overpaid, cash on cancelled orders and orphan payments', () => {
+  const payments = [
+    { id: 'p1', order_id: OID(1), amount: 6000, paid_at: '2027-01-01T11:00:00Z' },
+    { id: 'p2', order_id: OID(3), amount: 100, paid_at: '2027-01-01T11:00:00Z' },
+    { id: 'p3', order_id: 'gone', amount: 50, paid_at: '2027-01-01T11:00:00Z' },
+  ];
+  const r = reconcileRecords({ orders: recOrders, payments });
+  assert.deepEqual(r.issues.map((i) => i.kind).sort(), ['orphan_payment', 'overpaid', 'paid_cancelled']);
+  assert.equal(r.balanced, true); // overpayment is capped, so the totals still agree
+});
+
+test('dashboard keeps order value and cash received separate', () => {
+  const payments = [{ id: 'p1', order_id: OID(1), amount: 1000, paid_at: '2027-01-01T11:00:00Z' }];
+  const d = buildDashboard({ orders: recOrders, products: [], payments, expenses: [], business: {} }, new Date('2027-01-02T12:00:00Z'));
+  assert.equal(d.stats.totalSales.value, 7000);
+  assert.equal(d.stats.cashReceived.value, 1000);
+});
+
+test('delivery money reconciles: charged = received + not received, cost = paid + owed, margin = charged - cost', () => {
+  const ds = [
+    { order_id: OID(1), status: 'delivered', confirmed_at: '2027-01-01T10:00:00Z', delivery_fee: 3000, fee_collected: true, rider_cost: 2000, rider_paid: false, rider_paid_amount: 500 },
+    { order_id: OID(2), status: 'in_transit', confirmed_at: '2027-01-01T10:00:00Z', delivery_fee: 1500, fee_collected: false, rider_cost: 1000, rider_paid: true, rider_paid_amount: null },
+    { order_id: OID(3), status: 'awaiting_dispatch', confirmed_at: '2027-01-01T10:00:00Z', delivery_fee: 999, fee_collected: true, rider_cost: 999, rider_paid: true }, // cancelled order: ignored
+    { order_id: OID(1), status: 'draft', confirmed_at: null, delivery_fee: 777, rider_cost: 777 }, // not confirmed: ignored
+  ];
+  const s = summarizeDeliveries(ds, recOrders);
+  assert.equal(s.count, 2);
+  assert.equal(s.charged, 4500);
+  assert.equal(s.collected + s.not_collected, s.charged);
+  assert.equal(s.rider_paid + s.rider_unpaid, s.rider_cost);
+  assert.equal(s.rider_cost, 3000);
+  assert.equal(s.rider_paid, 1500); // 500 part paid + 1000 fully paid (older record)
+  assert.equal(s.margin, s.charged - s.rider_cost);
+});
+
+test('delivery never changes product sales or order value', () => {
+  const f = deliveryFinancials({ delivery_fee: 3000, rider_cost: 2000 }, recOrders[0]);
+  assert.equal(f.product_sales, 5000);
+  assert.equal(f.total_customer_payment, 8000);
+  assert.equal(f.delivery_margin, 1000);
+  const d = buildDashboard({ orders: recOrders, products: [], payments: [], expenses: [], business: {} }, new Date('2027-01-02T12:00:00Z'));
+  assert.equal(d.stats.totalSales.value, 7000); // unchanged by any delivery fee
+});

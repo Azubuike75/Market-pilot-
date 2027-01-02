@@ -11,6 +11,7 @@ import { bankReady, slugProblem, slugify, storeUrl } from '../../lib/store.js';
 import TeamSection from '../../components/app/TeamSection.jsx';
 import BranchesSection from '../../components/app/BranchesSection.jsx';
 import VerifySection from '../../components/app/VerifySection.jsx';
+import ReferralSection from '../../components/app/ReferralSection.jsx';
 import ExportSection from '../../components/app/ExportSection.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getBilling } from '../../services/billing.js';
@@ -164,6 +165,7 @@ export default function Settings() {
         {isOwner && data?.business && <VerifySection business={data.business} onChanged={reload} />}
         {isOwner && <BranchesSection branches={data?.branches || []} onChanged={reload} />}
         {isOwner && <TeamSection branches={data?.branches || []} onChanged={reload} />}
+        {isOwner && data?.business && <ReferralSection onChanged={reload} />}
         {isOwner && data && <ExportSection data={data} plan={billing.data?.plan} />}
         {!isOwner && data?.business && <Notice>You are part of the team at <strong>{data.business.name}</strong>. Only the owner can change business settings, billing and the team.</Notice>}
         <section className="card panel">

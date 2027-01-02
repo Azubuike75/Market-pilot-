@@ -1,12 +1,12 @@
 import { canCompare, change, money, PERIODS } from '../../lib/insights.js';
 
 const CARDS = [
-  ['sales', 'Total sales', 'Booked orders, paid or not', true],
+  ['sales', 'Order value', 'Booked orders, paid or not. Not cash.', true],
   ['cogs', 'Cost of goods sold', 'From cost price at time of sale', false],
-  ['gross_profit', 'Gross profit', 'Sales less cost of goods', true],
+  ['gross_profit', 'Gross profit', 'Order value less cost of goods', true],
   ['expenses', 'Operating expenses', 'What you recorded spending', false],
   ['net_profit', 'Estimated net profit', 'Gross profit less expenses', true],
-  ['received', 'Payments received', 'Money recorded as paid', true],
+  ['received', 'Cash received', 'Payments actually recorded', true],
 ];
 
 export default function Summary({ data, period }) {

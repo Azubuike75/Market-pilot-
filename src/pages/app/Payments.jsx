@@ -6,7 +6,7 @@ import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import { Link } from '../../lib/router.jsx';
 import { useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
-import { orderPayment } from '../../lib/analytics.js';
+import { orderPayment, reconcileRecords } from '../../lib/analytics.js';
 import { formatDate, formatNaira, methodLabel, orderRef, todayISO } from '../../lib/format.js';
 import { createExpense, deleteExpense } from '../../services/data.js';
 
@@ -32,6 +32,7 @@ export default function Payments() {
         .filter((r) => r.balance > 0),
     [orders, payments],
   );
+  const check = useMemo(() => reconcileRecords({ orders, payments }), [orders, payments]);
   const outstanding = owing.reduce((s, r) => s + r.balance, 0);
   const monthStart = new Date(Date.now() - 29 * 86400000);
   const received = payments.filter((p) => new Date(p.paid_at) >= monthStart).reduce((s, p) => s + Number(p.amount), 0);
@@ -68,9 +69,15 @@ export default function Payments() {
     <>
       <PageTitle title="Payments" subtitle="Money received, money owed, and what you spend. MarketPilot records payments; it does not process them." />
       <LoadState loading={loading} error={error}>
+        {check.issues.length > 0 && (
+          <Notice tone="warning" title="Some records do not add up">
+            <ul>{check.issues.slice(0, 8).map((i, n) => <li key={n}>{i.message}</li>)}</ul>
+            {check.issues.length > 8 && <p>And {check.issues.length - 8} more.</p>}
+          </Notice>
+        )}
         <div className="stats stats--two">
           <article className="stat">
-            <p className="stat__label">Received, last 30 days</p>
+            <p className="stat__label">Cash received, last 30 days</p>
             <p className="stat__value">{formatNaira(received)}</p>
           </article>
           <article className="stat">

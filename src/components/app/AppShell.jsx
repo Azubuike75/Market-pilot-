@@ -5,6 +5,8 @@ import Icon from '../ui/Icon.jsx';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useRouter } from '../../lib/router.jsx';
 import { signOut } from '../../services/auth.js';
+import { clearRef, pendingRef } from '../../lib/referral.js';
+import { claimReferral } from '../../services/referral.js';
 import { useAuth } from '../../lib/auth.jsx';
 import { WorkspaceProvider, useWorkspaceContext } from '../../hooks/WorkspaceContext.jsx';
 
@@ -117,6 +119,14 @@ function Frame({ children }) {
 }
 
 export default function AppShell({ children }) {
+  // A new seller who came through a referral link: tell the database once, then forget the code.
+  // The code also travels inside the sign-up details, so it still works if they confirm their email on another phone or browser.
+  const { user } = useAuth();
+  useEffect(() => {
+    const code = pendingRef() || user?.user_metadata?.ref;
+    if (!code || !user) return;
+    claimReferral(code).then(() => clearRef());
+  }, [user?.id]);
   return (
     <WorkspaceProvider>
       <Frame>{children}</Frame>

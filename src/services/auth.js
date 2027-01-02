@@ -1,5 +1,6 @@
 // Authentication service. Pages call these functions only.
 // Every function returns { data, error } where error is { code, message } or null.
+import { pendingRef } from '../lib/referral.js';
 import { supabase } from '../lib/supabase.js';
 import { withBase } from '../lib/router.jsx';
 
@@ -28,7 +29,7 @@ export async function signUp({ name, businessName, email, password }) {
     email: email.trim(),
     password,
     options: {
-      data: { full_name: name.trim(), business_name: (businessName || '').trim() },
+      data: { full_name: name.trim(), business_name: (businessName || '').trim(), ...(pendingRef() && { ref: pendingRef() }) },
       emailRedirectTo: appUrl('/app'),
     },
   });
